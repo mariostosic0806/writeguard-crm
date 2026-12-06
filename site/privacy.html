@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — WriteGuard for CRM</title>
+  <meta name="description" content="Zero-PII-retention privacy notice for WriteGuard for CRM covering browser tools, self-hosted rulepacks, Polar.sh Merchant of Record billing, GDPR, and UK GDPR.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4ED8'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --hairline: #E2E8F0;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --cobalt: #1D4ED8;
+      --cobalt-hover: #1E40AF;
+      --allow-ink: #15803D;
+      --allow-bg: #DCFCE7;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+    a { color: var(--cobalt); text-decoration: none; }
+    a:hover { color: var(--cobalt-hover); text-decoration: underline; }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 3px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: var(--font-mono); font-size: 0.92em; }
+    .site-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .brand:hover { text-decoration: none; color: var(--ink); }
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 64px;
+    }
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 36px;
+    }
+    .doc-meta {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.5vw, 34px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .effective {
+      margin: 0 0 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+    .callout {
+      padding: 14px 16px;
+      background: var(--allow-bg);
+      color: var(--allow-ink);
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 19px;
+      line-height: 1.3;
+    }
+    p, li {
+      color: var(--ink-muted);
+      font-size: 15px;
+    }
+    strong { color: var(--ink); }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 6px; }
+    .site-footer {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 24px 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--ink-muted); }
+    .footer-links a:hover { color: var(--ink); }
+    @media (max-width: 640px) {
+      .header-inner, main, .site-footer { padding-inline: 16px; }
+      .doc-card { padding: 24px 18px; }
+    }
+    @media (pointer: coarse) {
+      a { min-height: 44px; display: inline-flex; align-items: center; }
+      p a, li a { min-height: auto; display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html">
+        <svg width="20" height="20" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#1D4ED8"></rect>
+          <path d="M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path>
+          <path d="M12.5 16.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>WriteGuard for CRM</span>
+      </a>
+      <a href="index.html">Back to product page</a>
+    </div>
+  </header>
+
+  <main>
+    <article class="doc-card">
+      <p class="doc-meta">Zero-PII-Retention Architecture Notice</p>
+      <h1>Privacy Policy</h1>
+      <p class="effective tabular">Effective date: 2026-12-05 (UTC) &mdash; GDPR &amp; UK GDPR Notice</p>
+
+      <div class="callout">
+        Summary: This static website sets zero tracking cookies and runs both interactive tools 100% locally in your browser. Founding Rulepack v1.0 executes inside your own infrastructure with zero CRM record transmission to WriteGuard for CRM.
+      </div>
+
+      <h2>1. Static Website &amp; Client-Side Tools</h2>
+      <p>
+        This website is hosted on Cloudflare Pages as static HTML, CSS, and JavaScript. We do <strong>not</strong> load third-party advertising trackers, behavioral analytics scripts, or non-essential cookies. All inputs entered into the Shadow-Staging Credit-Bleed Calculator and the Dry-Run Write-Conflict Diff Simulator remain strictly inside your browser's local memory and are never transmitted over the network. Standard infrastructure edge logs processed by Cloudflare for DDoS mitigation and TLS delivery are handled under Cloudflare's infrastructure privacy controls.
+      </p>
+
+      <h2>2. Zero-PII-Retention for Self-Hosted Rulepack v1.0 &amp; Read-Only Diagnostics</h2>
+      <ul>
+        <li><strong>Self-hosted execution:</strong> The <span class="mono">prewrite-firewall-n8n-v1.0.json</span> workflow and <span class="mono">firewall-engine.mjs</span> module run strictly inside your own n8n instance, Node.js runtime, or private VPC. WriteGuard for CRM has zero access to your CRM contacts, companies, deals, or OAuth tokens.</li>
+        <li><strong>Read-only diagnostic kit:</strong> The 15-minute Read-Only X-Ray Protocol operates locally via native HubSpot CSV exports or read-only scopes (<span class="mono">crm.objects.contacts.read</span>, <span class="mono">crm.schemas.contacts.read</span>). If you ever voluntarily share an anonymized property-history sample with support for troubleshooting, you should strip or hash all email addresses and personal names first; any diagnostic sample emailed to support is deleted within <span class="tabular">7</span> days of resolution.</li>
+      </ul>
+
+      <h2>3. Billing &amp; License Fulfillment Data (Polar.sh Merchant of Record)</h2>
+      <p>
+        When you purchase a WriteGuard for CRM software license, checkout is processed by <strong>Polar.sh</strong> acting as Merchant of Record. Polar.sh collects your payment method, billing address, business name, and tax/VAT identifier directly and processes them under its own privacy notice. Polar.sh shares only your business name, email address, subscription tier, and license key metadata with us so we can deliver software updates and technical support. We never receive or store credit card numbers.
+      </p>
+
+      <h2>4. Lawful Bases Under GDPR &amp; UK GDPR</h2>
+      <p>
+        For individuals and business contacts located in the EEA or the United Kingdom, we process minimal B2B account and support contact details solely under:
+      </p>
+      <ul>
+        <li><strong>Performance of a Contract (Art. 6(1)(b)):</strong> Delivering software artifacts, license keys, v1.x updates, and refund processing.</li>
+        <li><strong>Legitimate Interests (Art. 6(1)(f)):</strong> Responding to direct technical support emails, preventing license abuse, and maintaining security.</li>
+        <li><strong>Legal Obligation (Art. 6(1)(c)):</strong> Retaining statutory accounting and tax records required by applicable financial regulations.</li>
+      </ul>
+
+      <h2>5. Data Retention &amp; International Transfers</h2>
+      <p>
+        License entitlement records are retained for the duration of your active subscription and deleted or anonymized upon verified erasure request, except where statutory accounting records must be retained by Polar.sh or under local tax law. Email correspondence sent to <a href="mailto:mariostosic0806@gmail.com">mariostosic0806@gmail.com</a> is retained only while needed to resolve your inquiry or manage active license support.
+      </p>
+
+      <h2>6. Your Privacy Rights (EEA, UK &amp; US)</h2>
+      <p>
+        Depending on your jurisdiction, you have the right to request access to, correction of, portability of, restriction of, or erasure of personal data we hold about you, as well as the right to object to processing based on legitimate interests and the right to lodge a complaint with your local supervisory authority (such as the UK ICO or an EU Data Protection Authority). We do not sell personal information.
+      </p>
+
+      <h2>7. Privacy Contact</h2>
+      <p>
+        To exercise any privacy right or request immediate deletion of support correspondence, email <a href="mailto:mariostosic0806@gmail.com">mariostosic0806@gmail.com</a>. We respond to verified requests within <span class="tabular">10</span> business days.
+      </p>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <span>WriteGuard for CRM &mdash; B2B CRM Data-Integrity Software</span>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="refund.html">Refund Policy</a>
+      <a href="mailto:mariostosic0806@gmail.com">mariostosic0806@gmail.com</a>
+    </div>
+  </footer>
+</body>
+</html>

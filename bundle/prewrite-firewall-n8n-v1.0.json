@@ -1,0 +1,588 @@
+{
+  "name": "WriteGuard for CRM — Pre-Write Firewall v1.0",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WriteGuard for CRM — Pre-Write Firewall v1.0\n**B2B CRM Schema-Integrity & API Write-Governance Software**\n\n### Quick Setup (Zero Shadow Properties Needed)\n1. Import this workflow into n8n v1+. Workflow starts inactive and **fail-closed (`dry_run: true`)**.\n2. Attach your least-privilege OAuth2 credential (`crm.objects.contacts.write`) to the **Sanitized CRM Contact PATCH** node — zero hardcoded tokens or secrets.\n3. Send a test `POST /writeguard/evaluate` payload with `dry_run: true` first to inspect the full `old -> new` diff and warnings.\n4. Switch `dry_run: false` only after validating your precedence matrix (`clay-staging-eliminator-schema.csv`).\n\n*WriteGuard for CRM is an independent software product not affiliated with, endorsed by, or sponsored by HubSpot, Inc. or Clay Labs, Inc.*",
+        "height": 320,
+        "width": 440,
+        "color": 4
+      },
+      "id": "wg-sticky-setup-01",
+      "name": "Sticky Note — Setup & Safety Defaults",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Deterministic Firewall Rules Enforced\n- **5-Tier Source Precedence:** `CRM_UI (1) > ERP_STRIPE (2) > CLAY_ENRICHMENT (3) > N8N_MCP_AGENT (4) > WEB_FORM (5)`\n- **Human-Edit Lock:** Protects manual `CRM_UI` edits across all watched fields (`phone`, `jobtitle`, `lifecyclestage`, `hs_lead_status`, `company`, `hubspot_owner_id`).\n- **Blank-Fill Allowance:** Writes safely to blank fields without `clay_staging_*` shadow columns or workflow credit burn.\n- **Monotonic Lifecycle Guard:** Blocks funnel regressions (`opportunity -> lead`).\n- **Sentinel Block:** Rejects `\"\"`, `\"null\"`, `\"N/A\"`, `\"None\"`, `\"Unknown\"`, `\"-\"`. \n- **Idempotency & Velocity Cap:** Suppresses self-echoes, stale UTC timestamps, duplicate webhooks, and bulk write spikes.",
+        "height": 320,
+        "width": 480,
+        "color": 6
+      },
+      "id": "wg-sticky-rules-02",
+      "name": "Sticky Note — Deterministic Governance Matrix",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        600,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### 2-Node Fail-Closed Pre-Email Circuit Breaker\nCRM enrollment timers (`hs_expiration_duration`) fail open by default when a check times out.\n\nThis **2-Node Fail-Closed Branch** blocks downstream workflow enrollment unless:\n1. **Circuit Breaker Node 1:** `verdict === \"ALLOW\" || verdict === \"ALLOW_FILL_BLANK\"`\n2. **Circuit Breaker Node 2:** `pre_email_gate_allow === true` AND `dry_run === false` AND CRM PATCH returned HTTP `2xx`.\n\nAny block, partial allow, dry-run, timeout, or non-2xx error routes to **Fail-Closed Hold**.",
+        "height": 320,
+        "width": 480,
+        "color": 3
+      },
+      "id": "wg-sticky-breaker-03",
+      "name": "Sticky Note — 2-Node Fail-Closed Circuit Breaker",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1120,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "writeguard/evaluate",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wg-webhook-trigger-01",
+      "name": "Webhook Trigger — POST /writeguard/evaluate",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        160,
+        480
+      ],
+      "webhookId": "writeguard-evaluate-v1"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "/**\n * WriteGuard for CRM — Deterministic Pre-Write Firewall Engine (v1.0.0)\n *\n * B2B CRM Schema-Integrity & API Write-Governance Software.\n * Pure, deterministic, stateless, zero-dependency ES module.\n *\n * Invariants:\n *  - ZERO floating-point arithmetic for money or credits (100% integer USDc / credits_hc via BigInt).\n *  - ALL timestamps strictly UTC ISO-8601 (YYYY-MM-DDTHH:mm:ss(.sss)?Z).\n *  - Stateless execution (zero filesystem / disk writes; pure state-in -> next_state-out).\n *  - Fail-closed defaults: dry_run = true, pre_email_gate_allow = false unless explicitly\n *    executed (dry_run === false) with verdict === 'ALLOW' || verdict === 'ALLOW_FILL_BLANK'.\n */\n\nconst ENGINE_VERSION = '1.0.0';\n\n/**\n * 5-Tier Source Precedence Matrix (lower integer = higher authority).\n */\nconst DEFAULT_SOURCE_PRECEDENCE = Object.freeze({\n  CRM_UI: 1,\n  ERP_STRIPE: 2,\n  CLAY_ENRICHMENT: 3,\n  N8N_MCP_AGENT: 4,\n  WEB_FORM: 5,\n});\n\nconst SOURCE_ALIASES = Object.freeze({\n  CRM_UI: 'CRM_UI',\n  HUMAN_UI: 'CRM_UI',\n  REP_EDIT: 'CRM_UI',\n  ERP_STRIPE: 'ERP_STRIPE',\n  ERP: 'ERP_STRIPE',\n  STRIPE: 'ERP_STRIPE',\n  BILLING: 'ERP_STRIPE',\n  CLAY_ENRICHMENT: 'CLAY_ENRICHMENT',\n  CLAY: 'CLAY_ENRICHMENT',\n  ENRICHMENT: 'CLAY_ENRICHMENT',\n  N8N_MCP_AGENT: 'N8N_MCP_AGENT',\n  N8N: 'N8N_MCP_AGENT',\n  N8N_WEBHOOK: 'N8N_MCP_AGENT',\n  MCP: 'N8N_MCP_AGENT',\n  MCP_AGENT: 'N8N_MCP_AGENT',\n  AI_AGENT: 'N8N_MCP_AGENT',\n  INTEGRATION: 'N8N_MCP_AGENT',\n  API: 'N8N_MCP_AGENT',\n  WORKFLOW: 'N8N_MCP_AGENT',\n  WEB_FORM: 'WEB_FORM',\n  FORM: 'WEB_FORM',\n});\n\n/**\n * Monotonic lifecycle stage order (higher integer = later funnel stage).\n */\nconst LIFECYCLE_STAGE_ORDER = Object.freeze({\n  subscriber: 1,\n  lead: 2,\n  marketingqualifiedlead: 3,\n  salesqualifiedlead: 4,\n  opportunity: 5,\n  customer: 6,\n  evangelist: 7,\n});\n\n/**\n * Lowercased sentinel / placeholder strings blocked from clobbering or polluting CRM fields.\n */\nconst DEFAULT_SENTINEL_VALUES = Object.freeze([\n  '',\n  'null',\n  'n/a',\n  'none',\n  'unknown',\n  '-',\n  '--',\n  'na',\n  'undefined',\n  'tbd',\n]);\n\n/**\n * Default watched CRM fields protected against unauthorized automated overwrites\n * and tracked for partial manual edits.\n */\nconst DEFAULT_WATCHED_FIELDS = Object.freeze([\n  'phone',\n  'mobilephone',\n  'jobtitle',\n  'lifecyclestage',\n  'hs_lead_status',\n  'company',\n  'hubspot_owner_id',\n  'email',\n  'firstname',\n  'lastname',\n]);\n\n/**\n * Default fail-closed governance policy.\n */\nconst DEFAULT_POLICY = Object.freeze({\n  dry_run: true,\n  source_precedence: DEFAULT_SOURCE_PRECEDENCE,\n  watched_fields: DEFAULT_WATCHED_FIELDS,\n  sentinel_values: DEFAULT_SENTINEL_VALUES,\n  monotonic_fields: Object.freeze(['lifecyclestage']),\n  blank_fill_allowed: true,\n  allow_same_rank_overwrite: false,\n  allow_crm_ui_lifecycle_downgrade: false,\n  max_writes_per_window: 250,\n  velocity_window_seconds: 60,\n  max_batch_size: 500,\n  lock_ttl_seconds: 300,\n  dedup_by_payload_hash: true,\n  high_block_rate_threshold_pct: 50,\n  actions_per_record_estimate: 3,\n});\n\nconst UTC_ISO8601_RE = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/;\nconst MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);\n\n/**\n * Pure deterministic zero-dependency FIPS 180-4 SHA-256 (returns lowercase 64-char hex).\n * Safe for Node.js, Edge Workers, and n8n sandboxed Code nodes without `require('crypto')`.\n */\nconst SHA256_K = new Uint32Array([\n  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,\n  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,\n  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,\n  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,\n  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,\n  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,\n  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,\n  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,\n]);\n\nfunction utf8ToBytes(str) {\n  const bytes = [];\n  for (let i = 0; i < str.length; i++) {\n    let code = str.charCodeAt(i);\n    if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {\n      const next = str.charCodeAt(i + 1);\n      if (next >= 0xdc00 && next <= 0xdfff) {\n        code = ((code - 0xd800) << 10) + (next - 0xdc00) + 0x10000;\n        i++;\n      }\n    }\n    if (code < 0x80) {\n      bytes.push(code);\n    } else if (code < 0x800) {\n      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f));\n    } else if (code < 0x10000) {\n      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f));\n    } else {\n      bytes.push(\n        0xf0 | (code >> 18),\n        0x80 | ((code >> 12) & 0x3f),\n        0x80 | ((code >> 6) & 0x3f),\n        0x80 | (code & 0x3f),\n      );\n    }\n  }\n  return Uint8Array.from(bytes);\n}\n\nfunction sha256Hex(input) {\n  const bytes = utf8ToBytes(String(input));\n  const bitLen = BigInt(bytes.length) * 8n;\n  const totalLen = ((bytes.length + 9 + 63) >> 6) << 6;\n  const padded = new Uint8Array(totalLen);\n  padded.set(bytes);\n  padded[bytes.length] = 0x80;\n\n  const dv = new DataView(padded.buffer);\n  dv.setUint32(totalLen - 8, Number((bitLen >> 32n) & 0xffffffffn), false);\n  dv.setUint32(totalLen - 4, Number(bitLen & 0xffffffffn), false);\n\n  let h0 = 0x6a09e667;\n  let h1 = 0xbb67ae85;\n  let h2 = 0x3c6ef372;\n  let h3 = 0xa54ff53a;\n  let h4 = 0x510e527f;\n  let h5 = 0x9b05688c;\n  let h6 = 0x1f83d9ab;\n  let h7 = 0x5be0cd19;\n\n  const w = new Uint32Array(64);\n  for (let offset = 0; offset < totalLen; offset += 64) {\n    for (let i = 0; i < 16; i++) {\n      w[i] = dv.getUint32(offset + i * 4, false);\n    }\n    for (let i = 16; i < 64; i++) {\n      const s0 = ((w[i - 15] >>> 7) | (w[i - 15] << 25)) ^ ((w[i - 15] >>> 18) | (w[i - 15] << 14)) ^ (w[i - 15] >>> 3);\n      const s1 = ((w[i - 2] >>> 17) | (w[i - 2] << 15)) ^ ((w[i - 2] >>> 19) | (w[i - 2] << 13)) ^ (w[i - 2] >>> 10);\n      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;\n    }\n\n    let a = h0;\n    let b = h1;\n    let c = h2;\n    let d = h3;\n    let e = h4;\n    let f = h5;\n    let g = h6;\n    let h = h7;\n\n    for (let i = 0; i < 64; i++) {\n      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));\n      const ch = (e & f) ^ (~e & g);\n      const temp1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;\n      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));\n      const maj = (a & b) ^ (a & c) ^ (b & c);\n      const temp2 = (S0 + maj) >>> 0;\n\n      h = g;\n      g = f;\n      f = e;\n      e = (d + temp1) >>> 0;\n      d = c;\n      c = b;\n      b = a;\n      a = (temp1 + temp2) >>> 0;\n    }\n\n    h0 = (h0 + a) >>> 0;\n    h1 = (h1 + b) >>> 0;\n    h2 = (h2 + c) >>> 0;\n    h3 = (h3 + d) >>> 0;\n    h4 = (h4 + e) >>> 0;\n    h5 = (h5 + f) >>> 0;\n    h6 = (h6 + g) >>> 0;\n    h7 = (h7 + h) >>> 0;\n  }\n\n  return [h0, h1, h2, h3, h4, h5, h6, h7]\n    .map((v) => v.toString(16).padStart(8, '0'))\n    .join('');\n}\n\n/**\n * Canonical JSON serialization with sorted keys for deterministic hashing.\n */\nfunction canonicalJson(value) {\n  if (value === null || typeof value !== 'object') {\n    return JSON.stringify(value);\n  }\n  if (Array.isArray(value)) {\n    return '[' + value.map((item) => canonicalJson(item)).join(',') + ']';\n  }\n  const keys = Object.keys(value).sort();\n  return (\n    '{' +\n    keys\n      .filter((k) => value[k] !== undefined)\n      .map((k) => JSON.stringify(k) + ':' + canonicalJson(value[k]))\n      .join(',') +\n    '}'\n  );\n}\n\nfunction computePayloadSha256(payload) {\n  return sha256Hex(canonicalJson(payload));\n}\n\n/**\n * Strict UTC ISO-8601 validation and epoch-ms conversion.\n */\nfunction parseUtcIso8601(ts) {\n  if (typeof ts !== 'string' || !UTC_ISO8601_RE.test(ts)) {\n    return null;\n  }\n  const ms = Date.parse(ts);\n  if (!Number.isFinite(ms)) {\n    return null;\n  }\n  const iso = new Date(ms).toISOString();\n  // Reject impossible calendar rollovers (e.g., 2026-02-30T00:00:00Z -> 2026-03-02)\n  if (!iso.startsWith(ts.slice(0, 19))) {\n    return null;\n  }\n  return { iso, ms };\n}\n\nfunction createInitialState() {\n  return {\n    processed_webhook_ids: {},\n    processed_batch_ids: {},\n    processed_payload_hashes: {},\n    in_flight_locks: {},\n    velocity_log: [],\n    records: {},\n    active_rules: {},\n    deleted_record_ids: {},\n  };\n}\n\nfunction cloneState(state) {\n  const base = createInitialState();\n  if (!state || typeof state !== 'object') {\n    return base;\n  }\n  return JSON.parse(\n    JSON.stringify({\n      processed_webhook_ids: state.processed_webhook_ids || {},\n      processed_batch_ids: state.processed_batch_ids || {},\n      processed_payload_hashes: state.processed_payload_hashes || {},\n      in_flight_locks: state.in_flight_locks || {},\n      velocity_log: Array.isArray(state.velocity_log) ? state.velocity_log : [],\n      records: state.records || {},\n      active_rules: state.active_rules || {},\n      deleted_record_ids: state.deleted_record_ids || {},\n    }),\n  );\n}\n\nfunction normalizeSource(rawSource) {\n  if (typeof rawSource !== 'string') {\n    return 'UNKNOWN_SOURCE';\n  }\n  const key = rawSource.trim().toUpperCase().replace(/[\\s/-]+/g, '_');\n  return SOURCE_ALIASES[key] || key || 'UNKNOWN_SOURCE';\n}\n\nfunction getSourceRank(sourceName, precedenceMap) {\n  const canonical = normalizeSource(sourceName);\n  const rank = precedenceMap[canonical];\n  if (Number.isSafeInteger(rank) && rank >= 1) {\n    return { source: canonical, rank, known: true };\n  }\n  return { source: canonical, rank: 99, known: false };\n}\n\nfunction normalizeValue(val) {\n  if (val === null || val === undefined) {\n    return '';\n  }\n  return String(val).trim();\n}\n\nfunction isBlankValue(val) {\n  return normalizeValue(val) === '';\n}\n\nfunction isSentinelValue(val, sentinelSet) {\n  if (val === null || val === undefined) {\n    return true;\n  }\n  const norm = normalizeValue(val).toLowerCase();\n  return sentinelSet.has(norm);\n}\n\nfunction resolveLiveFieldSource(record, fieldName) {\n  // Priority 1: explicit per-field live_sources map\n  if (record.live_sources && typeof record.live_sources[fieldName] === 'string') {\n    return record.live_sources[fieldName];\n  }\n  // Priority 2: HubSpot propertiesWithHistory array (latest version is index 0 or max timestamp)\n  if (\n    record.properties_with_history &&\n    Array.isArray(record.properties_with_history[fieldName]) &&\n    record.properties_with_history[fieldName].length > 0\n  ) {\n    const versions = record.properties_with_history[fieldName];\n    let latest = versions[0];\n    let latestMs = parseUtcIso8601(latest?.timestamp)?.ms ?? -Infinity;\n    for (let i = 1; i < versions.length; i++) {\n      const vMs = parseUtcIso8601(versions[i]?.timestamp)?.ms ?? -Infinity;\n      if (vMs > latestMs) {\n        latest = versions[i];\n        latestMs = vMs;\n      }\n    }\n    if (latest && typeof latest.sourceType === 'string') {\n      return latest.sourceType;\n    }\n  }\n  return null;\n}\n\nfunction isRecordDeletedOrMissing(row, batchDeletedSet, stateDeletedMap) {\n  if (!row || typeof row !== 'object') {\n    return true;\n  }\n  if (row.deleted === true || row.record_exists === false) {\n    return true;\n  }\n  if (row.crm_status === 404 || row.crm_status === 410) {\n    return true;\n  }\n  if ('live_record' in row && row.live_record === null) {\n    return true;\n  }\n  if (row.record_id && (batchDeletedSet.has(row.record_id) || Boolean(stateDeletedMap[row.record_id]))) {\n    return true;\n  }\n  return false;\n}\n\nfunction markActiveRulesManualProtected(nextState, recordId, fieldName, eventIso) {\n  const markedRuleIds = [];\n  const activeRules = nextState.active_rules || {};\n  for (const ruleId of Object.keys(activeRules)) {\n    const rule = activeRules[ruleId];\n    if (!rule || typeof rule !== 'object') {\n      continue;\n    }\n    const members = rule.memberships || {};\n    const memberKey = `${recordId}::${fieldName}`;\n    if (members[memberKey] && members[memberKey].status !== 'SKIPPED_MANUAL_EDIT') {\n      members[memberKey] = {\n        ...members[memberKey],\n        status: 'SKIPPED_MANUAL_EDIT',\n        marked_at_utc: eventIso,\n      };\n      markedRuleIds.push(ruleId);\n    } else if (members[recordId] && members[recordId].status !== 'SKIPPED_MANUAL_EDIT') {\n      const targetFields = Array.isArray(rule.fields) ? rule.fields : [];\n      if (targetFields.length === 0 || targetFields.includes(fieldName)) {\n        members[recordId] = {\n          ...members[recordId],\n          status: 'SKIPPED_MANUAL_EDIT',\n          protected_fields: Array.from(new Set([...(members[recordId].protected_fields || []), fieldName])),\n          marked_at_utc: eventIso,\n        };\n        markedRuleIds.push(ruleId);\n      }\n    }\n  }\n  return markedRuleIds;\n}\n\n/**\n * Exact Piecewise Integer HubSpot Shadow-Staging Credit-Bleed & Clay Waste Calculator.\n *\n * Implements verified formulas from Section 3.1 (ZERO floating-point math):\n *   - HubSpot Workflow Actions:\n *       Tier 1 (1..10,000):        300 hc/action (3 credits/action)\n *       Tier 2 (10,001..55,000):   200 hc/action (2 credits/action)\n *       Tier 3 (55,001..100,000):   50 hc/action (50 credits / 100 actions)\n *       Tier 4 (100,001+):          10 hc/action (10 credits / 100 actions)\n *   - 1 HubSpot Credit = 1 USDc, billed in 10-credit pay-as-you-go increments.\n *   - Clay Re-Enrichment Waste:\n *       Data Credits: 5 USDc / Data Credit\n *       Actions:      51 USDc / 100 actions, 2 actions per duplicate row (lookup + update)\n *\n * @param {object} params\n * @returns {object} Exact integer USDc breakdown\n */\nfunction calculateHubSpotStagingBleedUsdc({\n  recordsPerPortal = 0,\n  actionsPerRecord = 3,\n  freeCredits = 0,\n  portals = 1,\n  dupClayRows = 0,\n  dataCreditsPerRow = 3,\n} = {}) {\n  const fields = {\n    recordsPerPortal,\n    actionsPerRecord,\n    freeCredits,\n    portals,\n    dupClayRows,\n    dataCreditsPerRow,\n  };\n\n  for (const [name, value] of Object.entries(fields)) {\n    if (typeof value !== 'number' || !Number.isSafeInteger(value)) {\n      throw new RangeError(`INVALID_INTEGER_INPUT: ${name} must be a finite safe integer`);\n    }\n    if (value < 0) {\n      throw new RangeError(`NEGATIVE_COUNT_REJECTED: ${name} must be >= 0 (received ${value})`);\n    }\n  }\n\n  const warnings = [];\n  if (recordsPerPortal === 0) {\n    warnings.push('ZERO_RECORDS_PER_PORTAL');\n  }\n  if (actionsPerRecord === 0) {\n    warnings.push('ZERO_ACTIONS_PER_RECORD');\n  }\n  if (portals === 0) {\n    warnings.push('ZERO_PORTALS');\n  }\n\n  const nRec = BigInt(recordsPerPortal);\n  const aRec = BigInt(actionsPerRecord);\n  const kFree = BigInt(freeCredits);\n  const nPortals = BigInt(portals);\n  const rDup = BigInt(dupClayRows);\n  const dRow = BigInt(dataCreditsPerRow);\n\n  const aTot = nRec * aRec;\n\n  const t1 = aTot < 10000n ? aTot : 10000n;\n  const remAfterT1 = aTot > 10000n ? aTot - 10000n : 0n;\n  const t2 = remAfterT1 < 45000n ? remAfterT1 : 45000n;\n  const remAfterT2 = aTot > 55000n ? aTot - 55000n : 0n;\n  const t3 = remAfterT2 < 45000n ? remAfterT2 : 45000n;\n  const t4 = aTot > 100000n ? aTot - 100000n : 0n;\n\n  // All arithmetic in exact integer hundredths-of-a-credit (1 credit = 100 hc)\n  const creditsHc = t1 * 300n + t2 * 200n + t3 * 50n + t4 * 10n;\n  const creditsUsed = (creditsHc + 99n) / 100n;\n  const billableCredits = creditsUsed > kFree ? creditsUsed - kFree : 0n;\n\n  // Billed in 10-credit increments at 1 USDc/credit\n  const hsBleedPortalUsdc = ((billableCredits + 9n) / 10n) * 10n;\n  const hsBleedAgencyUsdc = hsBleedPortalUsdc * nPortals;\n\n  // Clay Re-Enrichment / Lookup Waste (exact integer USDc/mo)\n  const clayDataCreditsUsdc = rDup * dRow * 5n;\n  const clayActionsUsdc = (rDup * 2n * 51n + 99n) / 100n;\n  const clayBleedUsdc = clayDataCreditsUsdc + clayActionsUsdc;\n\n  const totalMonthlyBleedUsdc = hsBleedAgencyUsdc + clayBleedUsdc;\n\n  const checkedOutputs = {\n    actions_per_portal: aTot,\n    t1_actions: t1,\n    t2_actions: t2,\n    t3_actions: t3,\n    t4_actions: t4,\n    credits_hc: creditsHc,\n    credits_used: creditsUsed,\n    billable_credits: billableCredits,\n    hs_bleed_portal_usdc: hsBleedPortalUsdc,\n    hs_bleed_agency_usdc: hsBleedAgencyUsdc,\n    clay_data_credits_usdc: clayDataCreditsUsdc,\n    clay_actions_usdc: clayActionsUsdc,\n    clay_bleed_usdc: clayBleedUsdc,\n    total_monthly_bleed_usdc: totalMonthlyBleedUsdc,\n  };\n\n  for (const [key, bigVal] of Object.entries(checkedOutputs)) {\n    if (bigVal > MAX_SAFE_BIGINT) {\n      throw new RangeError(`INTEGER_OVERFLOW: ${key} exceeds Number.MAX_SAFE_INTEGER`);\n    }\n  }\n\n  return {\n    unit: 'USDc',\n    actions_per_portal: Number(aTot),\n    tier_breakdown: {\n      t1_actions: Number(t1),\n      t2_actions: Number(t2),\n      t3_actions: Number(t3),\n      t4_actions: Number(t4),\n    },\n    credits_hc: Number(creditsHc),\n    credits_used: Number(creditsUsed),\n    billable_credits: Number(billableCredits),\n    hs_bleed_portal_usdc: Number(hsBleedPortalUsdc),\n    hs_bleed_agency_usdc: Number(hsBleedAgencyUsdc),\n    clay_data_credits_usdc: Number(clayDataCreditsUsdc),\n    clay_actions_usdc: Number(clayActionsUsdc),\n    clay_bleed_usdc: Number(clayBleedUsdc),\n    total_monthly_bleed_usdc: Number(totalMonthlyBleedUsdc),\n    warnings,\n  };\n}\n\n/**\n * Evaluate a CRM write batch against deterministic governance rules.\n * Pure & stateless: never mutates `batch`, `state`, or `policy`.\n *\n * @param {object} batch\n * @param {object} [state]\n * @param {object} [policy]\n * @returns {object} Evaluation envelope with diffs, allowed patches, deletedRecords, warnings, next_state\n */\nfunction evaluateWriteBatch(batch, state = createInitialState(), policy = {}) {\n  const effectivePolicy = {\n    ...DEFAULT_POLICY,\n    ...(policy || {}),\n    source_precedence: {\n      ...DEFAULT_SOURCE_PRECEDENCE,\n      ...((policy && policy.source_precedence) || {}),\n    },\n  };\n\n  // Fail-closed dry_run: default true unless explicitly boolean false in batch or policy\n  let dryRun = true;\n  if (typeof batch?.dry_run === 'boolean') {\n    dryRun = batch.dry_run;\n  } else if (typeof policy?.dry_run === 'boolean') {\n    dryRun = policy.dry_run;\n  }\n\n  const nextState = cloneState(state);\n  const warnings = [];\n  if (dryRun) {\n    warnings.push('DRY_RUN_ACTIVE_NO_MUTATION');\n  }\n\n  if (!batch || typeof batch !== 'object') {\n    return {\n      engine_version: ENGINE_VERSION,\n      dry_run: true,\n      executed: false,\n      batch_verdict: 'BLOCK_INVALID_PAYLOAD',\n      pre_email_gate_allow: false,\n      idempotent_replay: false,\n      concurrent_duplicate_blocked: false,\n      velocity_circuit_breaker_tripped: false,\n      payload_sha256: computePayloadSha256(null),\n      records: [],\n      deletedRecords: [],\n      allowed_writes_count: 0,\n      blocked_fields_count: 0,\n      allowed_fields_count: 0,\n      warnings: [...warnings, 'INVALID_BATCH_PAYLOAD'],\n      next_state: nextState,\n    };\n  }\n\n  const parsedBatchTs = parseUtcIso8601(batch.event_ts_utc);\n  if (!parsedBatchTs) {\n    return {\n      engine_version: ENGINE_VERSION,\n      dry_run: dryRun,\n      executed: false,\n      batch_id: batch.batch_id || null,\n      webhook_id: batch.webhook_id || null,\n      event_ts_utc: batch.event_ts_utc || null,\n      batch_verdict: 'BLOCK_INVALID_TIMESTAMP',\n      pre_email_gate_allow: false,\n      idempotent_replay: false,\n      concurrent_duplicate_blocked: false,\n      velocity_circuit_breaker_tripped: false,\n      payload_sha256: computePayloadSha256(batch),\n      records: [],\n      deletedRecords: [],\n      allowed_writes_count: 0,\n      blocked_fields_count: 0,\n      allowed_fields_count: 0,\n      warnings: [...warnings, 'INVALID_OR_NON_UTC_TIMESTAMP'],\n      next_state: nextState,\n    };\n  }\n\n  const rawRecords = Array.isArray(batch.records) ? batch.records : [];\n  const batchSourceInfo = getSourceRank(batch.source || 'N8N_MCP_AGENT', effectivePolicy.source_precedence);\n  if (!batchSourceInfo.known) {\n    warnings.push(`UNKNOWN_SOURCE_FAIL_CLOSED:${batchSourceInfo.source}`);\n  }\n\n  const canonicalHashInput = {\n    source: batchSourceInfo.source,\n    records: rawRecords.map((r) => ({\n      record_id: r?.record_id ?? null,\n      source: r?.source ? normalizeSource(r.source) : batchSourceInfo.source,\n      live_fields: r?.live_fields || (r?.live_record && r.live_record.fields) || {},\n      proposed_fields: r?.proposed_fields || {},\n    })),\n  };\n  const payloadSha256 = computePayloadSha256(canonicalHashInput);\n\n  // 1. Concurrent / In-Flight Execution Lock Check\n  const lockKey = batch.execution_lock_key || batch.batch_id || batch.webhook_id || payloadSha256;\n  const existingLock = nextState.in_flight_locks[lockKey];\n  if (existingLock && existingLock.status === 'IN_PROGRESS') {\n    const lockTs = parseUtcIso8601(existingLock.acquired_at_utc);\n    const lockTtlMs = effectivePolicy.lock_ttl_seconds * 1000;\n    const isActive = !lockTs || parsedBatchTs.ms - lockTs.ms < lockTtlMs;\n    if (isActive) {\n      return {\n        engine_version: ENGINE_VERSION,\n        dry_run: dryRun,\n        executed: false,\n        batch_id: batch.batch_id || null,\n        webhook_id: batch.webhook_id || null,\n        event_ts_utc: parsedBatchTs.iso,\n        batch_verdict: 'BLOCK_CONCURRENT_DUPLICATE',\n        pre_email_gate_allow: false,\n        idempotent_replay: false,\n        concurrent_duplicate_blocked: true,\n        velocity_circuit_breaker_tripped: false,\n        payload_sha256: payloadSha256,\n        lock_key: lockKey,\n        records: [],\n        deletedRecords: [],\n        allowed_writes_count: 0,\n        blocked_fields_count: 0,\n        allowed_fields_count: 0,\n        warnings: [...warnings, 'CONCURRENT_EXECUTION_ALREADY_IN_FLIGHT'],\n        next_state: nextState,\n      };\n    }\n  }\n\n  // 2. Idempotency Check (webhook_id / batch_id / payload_sha256)\n  const dupWebhook = Boolean(batch.webhook_id && nextState.processed_webhook_ids[batch.webhook_id]);\n  const dupBatchId = Boolean(batch.batch_id && nextState.processed_batch_ids[batch.batch_id]);\n  const dupPayloadHash = Boolean(\n    effectivePolicy.dedup_by_payload_hash &&\n      batch.allow_payload_replay !== true &&\n      nextState.processed_payload_hashes[payloadSha256],\n  );\n\n  if (dupWebhook || dupBatchId || dupPayloadHash) {\n    const dupReason = dupWebhook\n      ? 'DUPLICATE_WEBHOOK_ID'\n      : dupBatchId\n        ? 'DUPLICATE_BATCH_ID'\n        : 'DUPLICATE_PAYLOAD_SHA256';\n    return {\n      engine_version: ENGINE_VERSION,\n      dry_run: dryRun,\n      executed: false,\n      batch_id: batch.batch_id || null,\n      webhook_id: batch.webhook_id || null,\n      event_ts_utc: parsedBatchTs.iso,\n      batch_verdict: 'DUPLICATE_EXECUTION_IGNORED',\n      pre_email_gate_allow: false,\n      idempotent_replay: true,\n      idempotency_reason: dupReason,\n      concurrent_duplicate_blocked: false,\n      velocity_circuit_breaker_tripped: false,\n      payload_sha256: payloadSha256,\n      records: [],\n      deletedRecords: [],\n      allowed_writes_count: 0,\n      blocked_fields_count: 0,\n      allowed_fields_count: 0,\n      warnings: [...warnings, `IDEMPOTENT_DUPLICATE_SUPPRESSED:${dupReason}`],\n      next_state: nextState,\n    };\n  }\n\n  if (rawRecords.length === 0) {\n    return {\n      engine_version: ENGINE_VERSION,\n      dry_run: dryRun,\n      executed: false,\n      batch_id: batch.batch_id || null,\n      webhook_id: batch.webhook_id || null,\n      event_ts_utc: parsedBatchTs.iso,\n      batch_verdict: 'SKIP_EMPTY_BATCH',\n      pre_email_gate_allow: false,\n      idempotent_replay: false,\n      concurrent_duplicate_blocked: false,\n      velocity_circuit_breaker_tripped: false,\n      payload_sha256: payloadSha256,\n      records: [],\n      deletedRecords: [],\n      allowed_writes_count: 0,\n      blocked_fields_count: 0,\n      allowed_fields_count: 0,\n      warnings: [...warnings, 'EMPTY_BATCH_NO_RECORDS'],\n      next_state: nextState,\n    };\n  }\n\n  const sentinelSet = new Set(effectivePolicy.sentinel_values.map((s) => String(s).trim().toLowerCase()));\n  const watchedSet = new Set(effectivePolicy.watched_fields);\n  const monotonicSet = new Set(effectivePolicy.monotonic_fields);\n  const batchDeletedSet = new Set(Array.isArray(batch.deleted_record_ids) ? batch.deleted_record_ids : []);\n\n  const recordResults = [];\n  const deletedRecords = [];\n\n  let totalFieldsEvaluated = 0;\n  let totalSentinelFields = 0;\n  let totalAllowedFields = 0;\n  let totalBlockedFields = 0;\n  let proposedRecordWrites = 0;\n\n  // Evaluate each record deterministically\n  for (let idx = 0; idx < rawRecords.length; idx++) {\n    const row = rawRecords[idx];\n    const recordId = row?.record_id ? String(row.record_id) : `unknown_row_${idx}`;\n    const objectType = row?.object_type || 'contact';\n\n    // Edge Case #6: Missing / Deleted external CRM record\n    if (isRecordDeletedOrMissing(row, batchDeletedSet, nextState.deleted_record_ids)) {\n      deletedRecords.push({\n        record_id: recordId,\n        object_type: objectType,\n        reason: 'EXTERNAL_CRM_RECORD_DELETED_OR_MISSING',\n        http_status: Number.isSafeInteger(row?.crm_status) ? row.crm_status : 404,\n        detected_at_utc: parsedBatchTs.iso,\n      });\n      if (!dryRun) {\n        nextState.deleted_record_ids[recordId] = { detected_at_utc: parsedBatchTs.iso };\n      }\n      recordResults.push({\n        record_id: recordId,\n        object_type: objectType,\n        verdict: 'SKIP_DELETED_RECORD',\n        pre_email_gate_allow: false,\n        would_allow_pre_email_gate: false,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        blocked_fields: [],\n        field_diffs: [],\n        manual_protected_rules: [],\n        warnings: ['EXTERNAL_RECORD_DELETED_OR_MISSING'],\n      });\n      continue;\n    }\n\n    const rowTs = row.event_ts_utc ? parseUtcIso8601(row.event_ts_utc) : parsedBatchTs;\n    if (!rowTs) {\n      recordResults.push({\n        record_id: recordId,\n        object_type: objectType,\n        verdict: 'BLOCK_INVALID_TIMESTAMP',\n        pre_email_gate_allow: false,\n        would_allow_pre_email_gate: false,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        blocked_fields: Object.keys(row.proposed_fields || {}),\n        field_diffs: [],\n        manual_protected_rules: [],\n        warnings: ['INVALID_OR_NON_UTC_ROW_TIMESTAMP'],\n      });\n      continue;\n    }\n\n    const rowSourceInfo = row.source\n      ? getSourceRank(row.source, effectivePolicy.source_precedence)\n      : batchSourceInfo;\n\n    const recordState = nextState.records[recordId] || {\n      last_applied_fields: {},\n      last_applied_sources: {},\n      last_applied_at_utc: null,\n      last_reverted_at_utc: null,\n      manual_locked_fields: {},\n    };\n\n    const rowWarnings = [];\n    if (!rowSourceInfo.known) {\n      rowWarnings.push(`UNKNOWN_SOURCE_FAIL_CLOSED:${rowSourceInfo.source}`);\n    }\n\n    const liveFields = row.live_fields || (row.live_record && row.live_record.fields) || {};\n    const proposedFields = row.proposed_fields || {};\n    const proposedKeys = Object.keys(proposedFields);\n\n    // Edge Case #2: Out-of-Order Stale Event Rejection\n    const lastReverted = recordState.last_reverted_at_utc\n      ? parseUtcIso8601(recordState.last_reverted_at_utc)\n      : null;\n    const lastApplied = recordState.last_applied_at_utc\n      ? parseUtcIso8601(recordState.last_applied_at_utc)\n      : null;\n\n    if (lastReverted && rowTs.ms <= lastReverted.ms) {\n      const diffs = proposedKeys.map((field) => ({\n        field,\n        old_value: normalizeValue(liveFields[field]),\n        new_value: normalizeValue(proposedFields[field]),\n        decision: 'BLOCK_STALE_EVENT',\n        reason: `event_ts_utc (${rowTs.iso}) <= last_reverted_at_utc (${lastReverted.iso})`,\n      }));\n      totalFieldsEvaluated += proposedKeys.length;\n      totalBlockedFields += proposedKeys.length;\n      recordResults.push({\n        record_id: recordId,\n        object_type: objectType,\n        source: rowSourceInfo.source,\n        source_rank: rowSourceInfo.rank,\n        verdict: 'BLOCK_STALE_EVENT',\n        pre_email_gate_allow: false,\n        would_allow_pre_email_gate: false,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        blocked_fields: proposedKeys,\n        field_diffs: diffs,\n        manual_protected_rules: [],\n        warnings: [...rowWarnings, 'OUT_OF_ORDER_STALE_EVENT_AFTER_REVERT'],\n      });\n      continue;\n    }\n\n    if (lastApplied && rowTs.ms <= lastApplied.ms) {\n      const diffs = proposedKeys.map((field) => ({\n        field,\n        old_value: normalizeValue(liveFields[field]),\n        new_value: normalizeValue(proposedFields[field]),\n        decision: 'BLOCK_STALE_EVENT',\n        reason: `event_ts_utc (${rowTs.iso}) <= last_applied_at_utc (${lastApplied.iso})`,\n      }));\n      totalFieldsEvaluated += proposedKeys.length;\n      totalBlockedFields += proposedKeys.length;\n      recordResults.push({\n        record_id: recordId,\n        object_type: objectType,\n        source: rowSourceInfo.source,\n        source_rank: rowSourceInfo.rank,\n        verdict: 'BLOCK_STALE_EVENT',\n        pre_email_gate_allow: false,\n        would_allow_pre_email_gate: false,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        blocked_fields: proposedKeys,\n        field_diffs: diffs,\n        manual_protected_rules: [],\n        warnings: [...rowWarnings, 'OUT_OF_ORDER_STALE_EVENT_AFTER_APPLY'],\n      });\n      continue;\n    }\n\n    // Edge Case #1: Self-Echo Suppression (live_state === last_applied_state)\n    const lastAppliedFields = recordState.last_applied_fields || {};\n    const lastAppliedKeys = Object.keys(lastAppliedFields);\n    const liveMatchesLastApplied =\n      lastAppliedKeys.length > 0 &&\n      lastAppliedKeys.every((k) => normalizeValue(liveFields[k]) === normalizeValue(lastAppliedFields[k]));\n    const proposedMatchesLastApplied =\n      proposedKeys.length > 0 &&\n      proposedKeys.every(\n        (k) =>\n          k in lastAppliedFields &&\n          normalizeValue(proposedFields[k]) === normalizeValue(lastAppliedFields[k]),\n      );\n\n    if (liveMatchesLastApplied && (proposedMatchesLastApplied || batch.is_webhook_echo === true || row.is_webhook_echo === true)) {\n      const diffs = proposedKeys.map((field) => ({\n        field,\n        old_value: normalizeValue(liveFields[field]),\n        new_value: normalizeValue(proposedFields[field]),\n        decision: 'SKIP_SELF_ECHO',\n        reason: 'live_state === last_applied_state (self-echo webhook suppressed)',\n      }));\n      recordResults.push({\n        record_id: recordId,\n        object_type: objectType,\n        source: rowSourceInfo.source,\n        source_rank: rowSourceInfo.rank,\n        verdict: 'SKIP_SELF_ECHO',\n        pre_email_gate_allow: false,\n        would_allow_pre_email_gate: false,\n        self_echo_suppressed: true,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        blocked_fields: [],\n        field_diffs: diffs,\n        manual_protected_rules: [],\n        warnings: [...rowWarnings, 'SELF_ECHO_SUPPRESSED'],\n      });\n      continue;\n    }\n\n    // Edge Case #4: Partial Manual Edit Detection across ALL watched fields\n    const detectedManualFields = new Set(Object.keys(recordState.manual_locked_fields || {}));\n    const newlyMarkedRules = new Set();\n\n    const allWatchedToInspect = new Set([...watchedSet, ...proposedKeys, ...Object.keys(liveFields)]);\n    for (const wf of allWatchedToInspect) {\n      const liveVal = normalizeValue(liveFields[wf]);\n      const liveSrcRaw = resolveLiveFieldSource(row, wf);\n      const liveSrc = liveSrcRaw ? normalizeSource(liveSrcRaw) : null;\n\n      // Detection A: Explicit CRM_UI source on non-empty watched field\n      if (liveSrc === 'CRM_UI' && !isBlankValue(liveVal)) {\n        detectedManualFields.add(wf);\n      }\n\n      // Detection B: State-drift detection — live value diverged from our last applied value!\n      if (wf in lastAppliedFields && normalizeValue(lastAppliedFields[wf]) !== liveVal) {\n        if (!isBlankValue(liveVal)) {\n          detectedManualFields.add(wf);\n        }\n      }\n    }\n\n    for (const mf of detectedManualFields) {\n      if (!recordState.manual_locked_fields[mf]) {\n        rowWarnings.push(`MANUAL_EDIT_LOCKED:${mf}`);\n      }\n      // Mark ALL active rule memberships as SKIPPED_MANUAL_EDIT before any cleanup/update\n      const targetStateForRules = dryRun ? cloneState(nextState) : nextState;\n      const marked = markActiveRulesManualProtected(targetStateForRules, recordId, mf, rowTs.iso);\n      for (const rId of marked) {\n        newlyMarkedRules.add(rId);\n      }\n      if (!dryRun) {\n        recordState.manual_locked_fields[mf] = {\n          locked_at_utc: rowTs.iso,\n          live_value_snapshot: normalizeValue(liveFields[mf]),\n        };\n      }\n    }\n\n    // Per-field deterministic evaluation\n    const fieldDiffs = [];\n    const allowedPatch = {};\n    const blockedFields = [];\n    let allowCount = 0;\n    let fillBlankCount = 0;\n    let sentinelCount = 0;\n    let skipUnchangedCount = 0;\n\n    for (const field of proposedKeys) {\n      totalFieldsEvaluated += 1;\n      const rawNew = proposedFields[field];\n      const oldVal = normalizeValue(liveFields[field]);\n      const newVal = normalizeValue(rawNew);\n\n      // Rule A: Sentinel / Empty Clobber Block\n      if (isSentinelValue(rawNew, sentinelSet)) {\n        sentinelCount += 1;\n        totalSentinelFields += 1;\n        totalBlockedFields += 1;\n        blockedFields.push(field);\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'BLOCK_SENTINEL',\n          reason: 'Rejected empty or sentinel placeholder payload',\n        });\n        continue;\n      }\n\n      // Rule B: Unchanged value (no-op)\n      if (!isBlankValue(oldVal) && oldVal === newVal) {\n        skipUnchangedCount += 1;\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'SKIP_UNCHANGED',\n          reason: 'Live CRM value already equals proposed value',\n        });\n        continue;\n      }\n\n      // Rule C: Blank-Fill Allowance (safe write to empty field without shadow column)\n      if (isBlankValue(oldVal)) {\n        if (effectivePolicy.blank_fill_allowed) {\n          fillBlankCount += 1;\n          totalAllowedFields += 1;\n          allowedPatch[field] = newVal;\n          fieldDiffs.push({\n            field,\n            old_value: '',\n            new_value: newVal,\n            decision: 'ALLOW_FILL_BLANK',\n            reason: `Target blank; safe direct write from ${rowSourceInfo.source} (rank ${rowSourceInfo.rank})`,\n          });\n        } else {\n          totalBlockedFields += 1;\n          blockedFields.push(field);\n          fieldDiffs.push({\n            field,\n            old_value: '',\n            new_value: newVal,\n            decision: 'BLOCK_POLICY_BLANK_FILL_DISABLED',\n            reason: 'Policy disallows blank-fill writes',\n          });\n        }\n        continue;\n      }\n\n      // Rule D: Monotonic Lifecycle Stage Guard\n      if (monotonicSet.has(field)) {\n        const oldStageRank = LIFECYCLE_STAGE_ORDER[oldVal.toLowerCase()];\n        const newStageRank = LIFECYCLE_STAGE_ORDER[newVal.toLowerCase()];\n        if (Number.isSafeInteger(oldStageRank) && Number.isSafeInteger(newStageRank)) {\n          if (newStageRank < oldStageRank) {\n            if (!(rowSourceInfo.source === 'CRM_UI' && effectivePolicy.allow_crm_ui_lifecycle_downgrade)) {\n              totalBlockedFields += 1;\n              blockedFields.push(field);\n              fieldDiffs.push({\n                field,\n                old_value: oldVal,\n                new_value: newVal,\n                decision: 'BLOCK_REGRESSION',\n                reason: `Monotonic lifecycle guard blocked downgrade (${oldVal} [stage ${oldStageRank}] -> ${newVal} [stage ${newStageRank}])`,\n              });\n              continue;\n            }\n          }\n        }\n      }\n\n      // Rule E: Human-Edit Manual Lock Protection (blocks all non-CRM_UI sources)\n      if (detectedManualFields.has(field) && rowSourceInfo.source !== 'CRM_UI') {\n        totalBlockedFields += 1;\n        blockedFields.push(field);\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'BLOCK_PROTECTED',\n          reason: `Protected CRM_UI / manual-edit lock on \"${field}\" blocked ${rowSourceInfo.source} (rank ${rowSourceInfo.rank})`,\n        });\n        continue;\n      }\n\n      // Rule F: 5-Tier Source-Precedence Matrix\n      const explicitLiveSource =\n        resolveLiveFieldSource(row, field) || recordState.last_applied_sources[field] || null;\n      const liveSourceInfo = explicitLiveSource\n        ? getSourceRank(explicitLiveSource, effectivePolicy.source_precedence)\n        : { source: 'CRM_UI', rank: 1, known: true }; // Fail-closed: unknown populated origin treated as CRM_UI rank 1\n\n      if (rowSourceInfo.rank < liveSourceInfo.rank) {\n        // Strictly higher-authority source -> ALLOW\n        allowCount += 1;\n        totalAllowedFields += 1;\n        allowedPatch[field] = newVal;\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'ALLOW',\n          reason: `Higher precedence ${rowSourceInfo.source} (rank ${rowSourceInfo.rank}) > live ${liveSourceInfo.source} (rank ${liveSourceInfo.rank})`,\n        });\n      } else if (\n        rowSourceInfo.rank === liveSourceInfo.rank &&\n        (effectivePolicy.allow_same_rank_overwrite || rowSourceInfo.source === 'CRM_UI')\n      ) {\n        allowCount += 1;\n        totalAllowedFields += 1;\n        allowedPatch[field] = newVal;\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'ALLOW',\n          reason: `Authorized same-rank update from ${rowSourceInfo.source} (rank ${rowSourceInfo.rank})`,\n        });\n      } else {\n        totalBlockedFields += 1;\n        blockedFields.push(field);\n        fieldDiffs.push({\n          field,\n          old_value: oldVal,\n          new_value: newVal,\n          decision: 'BLOCK_PROTECTED',\n          reason: `Insufficient precedence: ${rowSourceInfo.source} (rank ${rowSourceInfo.rank}) cannot overwrite ${liveSourceInfo.source} (rank ${liveSourceInfo.rank})`,\n        });\n      }\n    }\n\n    if (proposedKeys.length > 0 && sentinelCount === proposedKeys.length) {\n      rowWarnings.push('ALL_FIELDS_SENTINEL_OR_EMPTY');\n    }\n\n    // Determine record verdict (strictly fail-closed)\n    const allowedFieldKeys = Object.keys(allowedPatch);\n    let recordVerdict = 'SKIP_NO_CHANGES';\n\n    if (allowedFieldKeys.length > 0 && blockedFields.length === 0) {\n      recordVerdict = allowCount === 0 && fillBlankCount > 0 ? 'ALLOW_FILL_BLANK' : 'ALLOW';\n      proposedRecordWrites += 1;\n    } else if (allowedFieldKeys.length > 0 && blockedFields.length > 0) {\n      recordVerdict = 'PARTIAL_ALLOW';\n      proposedRecordWrites += 1;\n    } else if (blockedFields.length > 0) {\n      // Dominant block reason from diffs\n      const firstBlock = fieldDiffs.find((d) => d.decision.startsWith('BLOCK_'));\n      recordVerdict = firstBlock ? firstBlock.decision : 'BLOCK_PROTECTED';\n    } else if (skipUnchangedCount > 0) {\n      recordVerdict = 'SKIP_UNCHANGED';\n    }\n\n    const wouldAllowPreEmailGate = recordVerdict === 'ALLOW' || recordVerdict === 'ALLOW_FILL_BLANK';\n    const preEmailGateAllow = !dryRun && wouldAllowPreEmailGate;\n\n    recordResults.push({\n      record_id: recordId,\n      object_type: objectType,\n      source: rowSourceInfo.source,\n      source_rank: rowSourceInfo.rank,\n      verdict: recordVerdict,\n      pre_email_gate_allow: preEmailGateAllow,\n      would_allow_pre_email_gate: wouldAllowPreEmailGate,\n      allowed_patch: allowedPatch,\n      allowed_field_count: allowedFieldKeys.length,\n      blocked_fields: blockedFields,\n      field_diffs: fieldDiffs,\n      manual_protected_fields: Array.from(detectedManualFields).sort(),\n      manual_protected_rules: Array.from(newlyMarkedRules).sort(),\n      warnings: rowWarnings,\n    });\n\n    // Stage next_state update for live execution (rolled back cleanly if velocity cap trips below)\n    if (!dryRun && allowedFieldKeys.length > 0) {\n      const updatedAppliedFields = { ...recordState.last_applied_fields };\n      const updatedAppliedSources = { ...recordState.last_applied_sources };\n      for (const f of allowedFieldKeys) {\n        updatedAppliedFields[f] = allowedPatch[f];\n        updatedAppliedSources[f] = rowSourceInfo.source;\n        if (rowSourceInfo.source === 'CRM_UI') {\n          recordState.manual_locked_fields[f] = {\n            locked_at_utc: rowTs.iso,\n            live_value_snapshot: allowedPatch[f],\n          };\n        }\n      }\n      nextState.records[recordId] = {\n        ...recordState,\n        last_applied_fields: updatedAppliedFields,\n        last_applied_sources: updatedAppliedSources,\n        last_applied_at_utc: rowTs.iso,\n      };\n    } else if (!dryRun && Object.keys(recordState.manual_locked_fields).length > 0) {\n      nextState.records[recordId] = recordState;\n    }\n  }\n\n  // 3. Bulk-Write Velocity Circuit Breaker (sliding UTC window)\n  const windowMs = effectivePolicy.velocity_window_seconds * 1000;\n  const activeVelocityLog = nextState.velocity_log.filter((entry) => {\n    const t = parseUtcIso8601(entry?.ts_utc);\n    return t && parsedBatchTs.ms - t.ms >= 0 && parsedBatchTs.ms - t.ms <= windowMs;\n  });\n  const recentWindowWrites = activeVelocityLog.reduce(\n    (sum, entry) => sum + (Number.isSafeInteger(entry.write_count) ? entry.write_count : 0),\n    0,\n  );\n  const maxWrites = effectivePolicy.max_writes_per_window;\n  const velocityExceeded =\n    rawRecords.length > effectivePolicy.max_batch_size ||\n    recentWindowWrites + proposedRecordWrites > maxWrites;\n\n  if (velocityExceeded) {\n    // Fail-closed rollback: restore clean state without mutating records, zero all allowed_patch\n    const rolledBackState = cloneState(state);\n    const trippedRecords = recordResults.map((rec) => ({\n      ...rec,\n      would_have_verdict: rec.verdict,\n      verdict: 'BLOCK_VELOCITY_CAP',\n      pre_email_gate_allow: false,\n      would_allow_pre_email_gate: false,\n      allowed_patch: {},\n      allowed_field_count: 0,\n      warnings: [...rec.warnings, 'VELOCITY_CIRCUIT_BREAKER_TRIPPED'],\n    }));\n    warnings.push(\n      `VELOCITY_CAP_EXCEEDED:window_writes=${recentWindowWrites},proposed_writes=${proposedRecordWrites},max_writes_per_window=${maxWrites}`,\n    );\n    return {\n      engine_version: ENGINE_VERSION,\n      dry_run: dryRun,\n      executed: false,\n      batch_id: batch.batch_id || null,\n      webhook_id: batch.webhook_id || null,\n      event_ts_utc: parsedBatchTs.iso,\n      batch_verdict: 'BLOCK_VELOCITY_CAP_EXCEEDED',\n      pre_email_gate_allow: false,\n      idempotent_replay: false,\n      concurrent_duplicate_blocked: false,\n      velocity_circuit_breaker_tripped: true,\n      velocity_metrics: {\n        recent_window_writes: recentWindowWrites,\n        proposed_writes: proposedRecordWrites,\n        max_writes_per_window: maxWrites,\n        velocity_window_seconds: effectivePolicy.velocity_window_seconds,\n      },\n      payload_sha256: payloadSha256,\n      records: trippedRecords,\n      deletedRecords,\n      allowed_writes_count: 0,\n      blocked_fields_count: totalFieldsEvaluated,\n      allowed_fields_count: 0,\n      warnings,\n      next_state: rolledBackState,\n    };\n  }\n\n  // 4. Aggregate Warnings (100% integer math — zero floats)\n  if (deletedRecords.length > 0) {\n    warnings.push(`DELETED_RECORDS_DETECTED:${deletedRecords.length}`);\n  }\n  if (totalFieldsEvaluated > 0 && totalSentinelFields === totalFieldsEvaluated) {\n    warnings.push('ALL_FIELDS_SENTINEL_OR_EMPTY');\n  }\n  if (\n    totalFieldsEvaluated > 0 &&\n    totalBlockedFields * 100 > totalFieldsEvaluated * effectivePolicy.high_block_rate_threshold_pct\n  ) {\n    warnings.push('HIGH_BLOCK_RATE_WARNING');\n  }\n\n  // 5. Commit Idempotency & Velocity Log on Live Execution (dry_run === false)\n  if (!dryRun) {\n    if (batch.webhook_id) {\n      nextState.processed_webhook_ids[batch.webhook_id] = {\n        processed_at_utc: parsedBatchTs.iso,\n        payload_sha256: payloadSha256,\n      };\n    }\n    if (batch.batch_id) {\n      nextState.processed_batch_ids[batch.batch_id] = {\n        processed_at_utc: parsedBatchTs.iso,\n        payload_sha256: payloadSha256,\n      };\n    }\n    nextState.processed_payload_hashes[payloadSha256] = {\n      processed_at_utc: parsedBatchTs.iso,\n      webhook_id: batch.webhook_id || null,\n    };\n    if (proposedRecordWrites > 0) {\n      activeVelocityLog.push({\n        ts_utc: parsedBatchTs.iso,\n        write_count: proposedRecordWrites,\n      });\n    }\n    nextState.velocity_log = activeVelocityLog;\n  }\n\n  // 6. Determine Batch Verdict & Top-Level Fail-Closed Gate\n  const nonDeleted = recordResults.filter((r) => r.verdict !== 'SKIP_DELETED_RECORD');\n  const allCleanAllow =\n    nonDeleted.length > 0 &&\n    deletedRecords.length === 0 &&\n    nonDeleted.every((r) => r.verdict === 'ALLOW' || r.verdict === 'ALLOW_FILL_BLANK');\n\n  let batchVerdict = 'DRY_RUN_PREVIEW';\n  if (!dryRun) {\n    if (allCleanAllow) {\n      batchVerdict = nonDeleted.every((r) => r.verdict === 'ALLOW_FILL_BLANK')\n        ? 'ALLOW_FILL_BLANK'\n        : 'ALLOW';\n    } else if (proposedRecordWrites > 0) {\n      batchVerdict = deletedRecords.length > 0 ? 'PARTIAL_ALLOW_WITH_DELETED_RECORDS' : 'PARTIAL_ALLOW';\n    } else if (nonDeleted.length > 0 && nonDeleted.every((r) => r.verdict === 'SKIP_SELF_ECHO')) {\n      batchVerdict = 'SKIP_SELF_ECHO';\n    } else if (nonDeleted.length > 0 && nonDeleted.every((r) => r.verdict === 'BLOCK_STALE_EVENT')) {\n      batchVerdict = 'BLOCK_STALE_EVENT';\n    } else if (nonDeleted.length === 0 && deletedRecords.length > 0) {\n      batchVerdict = 'SKIP_ALL_DELETED_RECORDS';\n    } else {\n      batchVerdict = 'BLOCKED';\n    }\n  }\n\n  const topPreEmailGateAllow =\n    !dryRun && (batchVerdict === 'ALLOW' || batchVerdict === 'ALLOW_FILL_BLANK');\n\n  return {\n    engine_version: ENGINE_VERSION,\n    dry_run: dryRun,\n    executed: !dryRun,\n    batch_id: batch.batch_id || null,\n    webhook_id: batch.webhook_id || null,\n    event_ts_utc: parsedBatchTs.iso,\n    batch_verdict: batchVerdict,\n    pre_email_gate_allow: topPreEmailGateAllow,\n    idempotent_replay: false,\n    concurrent_duplicate_blocked: false,\n    velocity_circuit_breaker_tripped: false,\n    velocity_metrics: {\n      recent_window_writes: recentWindowWrites,\n      proposed_writes: proposedRecordWrites,\n      max_writes_per_window: maxWrites,\n      velocity_window_seconds: effectivePolicy.velocity_window_seconds,\n    },\n    payload_sha256: payloadSha256,\n    records: recordResults,\n    deletedRecords,\n    allowed_writes_count: proposedRecordWrites,\n    allowed_fields_count: totalAllowedFields,\n    blocked_fields_count: totalBlockedFields,\n    warnings,\n    next_state: nextState,\n  };\n}\n\n\n// --- n8n Runtime Adapter (WriteGuard for CRM v1.0) ---\nconst incomingItems = $input.all();\nconst firstItem = incomingItems.length > 0 ? incomingItems[0].json : {};\nconst rawPayload = (firstItem && typeof firstItem.body === 'object' && firstItem.body !== null)\n  ? firstItem.body\n  : firstItem;\n\nlet workflowStaticData = null;\ntry {\n  if (typeof $getWorkflowStaticData === 'function') {\n    workflowStaticData = $getWorkflowStaticData('global');\n  }\n} catch (_err) {\n  workflowStaticData = null;\n}\n\nconst providedState = (rawPayload && typeof rawPayload.state === 'object' && rawPayload.state !== null)\n  ? rawPayload.state\n  : (workflowStaticData && workflowStaticData.writeguard_state\n      ? workflowStaticData.writeguard_state\n      : createInitialState());\n\nconst providedPolicy = (rawPayload && typeof rawPayload.policy === 'object' && rawPayload.policy !== null)\n  ? rawPayload.policy\n  : {};\n\nconst batchPayload = (rawPayload && typeof rawPayload.batch === 'object' && rawPayload.batch !== null)\n  ? rawPayload.batch\n  : rawPayload;\n\nconst evaluation = evaluateWriteBatch(batchPayload, providedState, providedPolicy);\n\n// Persist updated state in workflow static data ONLY on committed non-dry-run executions\nif (\n  workflowStaticData &&\n  evaluation.executed === true &&\n  evaluation.dry_run === false &&\n  evaluation.idempotent_replay === false &&\n  evaluation.concurrent_duplicate_blocked === false &&\n  evaluation.velocity_circuit_breaker_tripped === false\n) {\n  workflowStaticData.writeguard_state = evaluation.next_state;\n}\n\n// Optional integer credit-bleed estimate when caller supplies staging_metrics\nlet stagingBleedEstimate = null;\nif (rawPayload && typeof rawPayload.staging_metrics === 'object' && rawPayload.staging_metrics !== null) {\n  stagingBleedEstimate = calculateHubSpotStagingBleedUsdc(rawPayload.staging_metrics);\n}\n\n// Emit 1 structured item per record (or 1 batch-level envelope item when batch was halted/empty)\nif (evaluation.records.length === 0) {\n  return [\n    {\n      json: {\n        engine_version: evaluation.engine_version,\n        dry_run: evaluation.dry_run,\n        executed: evaluation.executed,\n        batch_id: evaluation.batch_id,\n        webhook_id: evaluation.webhook_id,\n        event_ts_utc: evaluation.event_ts_utc,\n        batch_verdict: evaluation.batch_verdict,\n        verdict: evaluation.batch_verdict,\n        pre_email_gate_allow: false,\n        idempotent_replay: evaluation.idempotent_replay,\n        idempotency_reason: evaluation.idempotency_reason || null,\n        concurrent_duplicate_blocked: evaluation.concurrent_duplicate_blocked,\n        velocity_circuit_breaker_tripped: evaluation.velocity_circuit_breaker_tripped,\n        payload_sha256: evaluation.payload_sha256,\n        record_id: null,\n        allowed_patch: {},\n        allowed_field_count: 0,\n        field_diffs: [],\n        deletedRecords: evaluation.deletedRecords,\n        warnings: evaluation.warnings,\n        staging_bleed_estimate_usdc: stagingBleedEstimate,\n        next_state: evaluation.next_state,\n      },\n    },\n  ];\n}\n\nreturn evaluation.records.map((rec, index) => ({\n  json: {\n    engine_version: evaluation.engine_version,\n    dry_run: evaluation.dry_run,\n    executed: evaluation.executed,\n    batch_id: evaluation.batch_id,\n    webhook_id: evaluation.webhook_id,\n    event_ts_utc: evaluation.event_ts_utc,\n    batch_verdict: evaluation.batch_verdict,\n    record_index: index,\n    record_count: evaluation.records.length,\n    record_id: rec.record_id,\n    object_type: rec.object_type,\n    source: rec.source || null,\n    source_rank: rec.source_rank || null,\n    verdict: rec.verdict,\n    pre_email_gate_allow: rec.pre_email_gate_allow,\n    would_allow_pre_email_gate: rec.would_allow_pre_email_gate,\n    allowed_patch: rec.allowed_patch,\n    allowed_field_count: rec.allowed_field_count,\n    blocked_fields: rec.blocked_fields,\n    field_diffs: rec.field_diffs,\n    manual_protected_fields: rec.manual_protected_fields || [],\n    manual_protected_rules: rec.manual_protected_rules || [],\n    idempotent_replay: evaluation.idempotent_replay,\n    concurrent_duplicate_blocked: evaluation.concurrent_duplicate_blocked,\n    velocity_circuit_breaker_tripped: evaluation.velocity_circuit_breaker_tripped,\n    payload_sha256: evaluation.payload_sha256,\n    deletedRecords: evaluation.deletedRecords,\n    warnings: Array.from(new Set([...(evaluation.warnings || []), ...(rec.warnings || [])])),\n    staging_bleed_estimate_usdc: stagingBleedEstimate,\n    next_state: evaluation.next_state,\n  },\n}));\n"
+      },
+      "id": "wg-firewall-engine-02",
+      "name": "WriteGuard Deterministic Firewall Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-dry-run-false",
+              "leftValue": "={{ $json.dry_run }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-allowed-fields-gt-0",
+              "leftValue": "={{ $json.allowed_field_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "cond-velocity-not-tripped",
+              "leftValue": "={{ $json.velocity_circuit_breaker_tripped }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-not-idempotent-replay",
+              "leftValue": "={{ $json.idempotent_replay }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-not-concurrent-dup",
+              "leftValue": "={{ $json.concurrent_duplicate_blocked }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wg-dryrun-gate-03",
+      "name": "Dry-Run vs Execute Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        720,
+        480
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $json.record_id }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotOAuth2Api",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-WriteGuard-Payload-SHA256",
+              "value": "={{ $json.payload_sha256 }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: $json.allowed_patch }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          },
+          "timeout": 10000
+        }
+      },
+      "id": "wg-hubspot-patch-04",
+      "name": "Sanitized CRM Contact PATCH (HubSpot API v3)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1000,
+        420
+      ],
+      "credentials": {
+        "hubspotOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_HUBSPOT_OAUTH2_CREDENTIAL_ID",
+          "name": "CRM OAuth2 Placeholder (Least-Privilege)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-verdict-allow",
+              "leftValue": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.verdict }}",
+              "rightValue": "ALLOW",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-verdict-allow-blank",
+              "leftValue": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.verdict }}",
+              "rightValue": "ALLOW_FILL_BLANK",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "wg-breaker-node1-05",
+      "name": "Circuit Breaker Node 1 — Assert Explicit ALLOW Verdict",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1280,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-gate-boolean-true",
+              "leftValue": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.pre_email_gate_allow }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cond-crm-status-gte-200",
+              "leftValue": "={{ $json.statusCode ?? 0 }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            },
+            {
+              "id": "cond-crm-status-lt-300",
+              "leftValue": "={{ $json.statusCode ?? 500 }}",
+              "rightValue": 300,
+              "operator": {
+                "type": "number",
+                "operation": "lt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "wg-breaker-node2-06",
+      "name": "Circuit Breaker Node 2 — Verify Live Gate & 2xx Commit",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-status-allow",
+              "name": "downstream_enrollment",
+              "value": "AUTHORIZED_VERIFIED_WRITE",
+              "type": "string"
+            },
+            {
+              "id": "assign-gate-open",
+              "name": "pre_email_gate_allow",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-eval-verdict",
+              "name": "verdict",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-applied-patch",
+              "name": "applied_patch",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.allowed_patch }}",
+              "type": "object"
+            },
+            {
+              "id": "assign-field-diffs",
+              "name": "field_diffs",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.field_diffs }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-deleted-records",
+              "name": "deletedRecords",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.deletedRecords }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-warnings",
+              "name": "warnings",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.warnings }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-crm-status",
+              "name": "crm_http_status",
+              "value": "={{ $json.statusCode ?? 200 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wg-gate-open-07",
+      "name": "Circuit Breaker OPEN — Verified Safe Payload",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1820,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-status-hold",
+              "name": "downstream_enrollment",
+              "value": "BLOCKED_FAIL_CLOSED",
+              "type": "string"
+            },
+            {
+              "id": "assign-gate-closed",
+              "name": "pre_email_gate_allow",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "assign-eval-verdict-hold",
+              "name": "verdict",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.verdict }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-applied-patch-hold",
+              "name": "applied_patch",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.allowed_patch }}",
+              "type": "object"
+            },
+            {
+              "id": "assign-field-diffs-hold",
+              "name": "field_diffs",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.field_diffs }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-deleted-records-hold",
+              "name": "deletedRecords",
+              "value": "={{ $('WriteGuard Deterministic Firewall Engine').item.json.deletedRecords }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-warnings-hold",
+              "name": "warnings",
+              "value": "={{ [...($('WriteGuard Deterministic Firewall Engine').item.json.warnings || []), 'PRE_EMAIL_CIRCUIT_BREAKER_HELD_FAIL_CLOSED'] }}",
+              "type": "array"
+            },
+            {
+              "id": "assign-crm-status-hold",
+              "name": "crm_http_status",
+              "value": "={{ $json.statusCode ?? 0 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wg-gate-hold-08",
+      "name": "Circuit Breaker HALTED — Fail-Closed Hold",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1820,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ product: \"WriteGuard for CRM\", mode: \"DRY_RUN_OR_BLOCKED\", dry_run: $json.dry_run, executed: false, batch_verdict: $json.batch_verdict, record_id: $json.record_id, verdict: $json.verdict, pre_email_gate_allow: false, allowed_patch_preview: $json.allowed_patch, field_diffs: $json.field_diffs, deletedRecords: $json.deletedRecords, warnings: $json.warnings, payload_sha256: $json.payload_sha256, event_ts_utc: $json.event_ts_utc }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "wg-respond-dryrun-09",
+      "name": "Respond — Dry-Run / Blocked JSON Diff",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1000,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ product: \"WriteGuard for CRM\", mode: \"EXECUTED\", executed: true, verdict: $json.verdict, pre_email_gate_allow: $json.pre_email_gate_allow, downstream_enrollment: $json.downstream_enrollment, applied_patch: $json.applied_patch, field_diffs: $json.field_diffs, deletedRecords: $json.deletedRecords, warnings: $json.warnings, crm_http_status: $json.crm_http_status }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "wg-respond-executed-10",
+      "name": "Respond — Executed JSON Diff",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2120,
+        420
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger — POST /writeguard/evaluate": {
+      "main": [
+        [
+          {
+            "node": "WriteGuard Deterministic Firewall Engine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WriteGuard Deterministic Firewall Engine": {
+      "main": [
+        [
+          {
+            "node": "Dry-Run vs Execute Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dry-Run vs Execute Gate": {
+      "main": [
+        [
+          {
+            "node": "Sanitized CRM Contact PATCH (HubSpot API v3)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond — Dry-Run / Blocked JSON Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sanitized CRM Contact PATCH (HubSpot API v3)": {
+      "main": [
+        [
+          {
+            "node": "Circuit Breaker Node 1 — Assert Explicit ALLOW Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Breaker Node 1 — Assert Explicit ALLOW Verdict": {
+      "main": [
+        [
+          {
+            "node": "Circuit Breaker Node 2 — Verify Live Gate & 2xx Commit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Circuit Breaker HALTED — Fail-Closed Hold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Breaker Node 2 — Verify Live Gate & 2xx Commit": {
+      "main": [
+        [
+          {
+            "node": "Circuit Breaker OPEN — Verified Safe Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Circuit Breaker HALTED — Fail-Closed Hold",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Breaker OPEN — Verified Safe Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond — Executed JSON Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Circuit Breaker HALTED — Fail-Closed Hold": {
+      "main": [
+        [
+          {
+            "node": "Respond — Executed JSON Diff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "pinData": {},
+  "versionId": "writeguard-crm-prewrite-firewall-v1.0.0",
+  "meta": {
+    "templateCredsSetupCompleted": false,
+    "instanceId": "writeguard-crm-clean-template-v1"
+  },
+  "tags": [
+    {
+      "name": "WriteGuard for CRM"
+    },
+    {
+      "name": "CRM Schema Integrity"
+    },
+    {
+      "name": "Pre-Write Governance"
+    }
+  ]
+}

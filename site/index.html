@@ -1,0 +1,2716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WriteGuard for CRM — Deterministic Pre-Write Governance for HubSpot, Clay, n8n &amp; MCP</title>
+  <meta name="description" content="Stop Clay, n8n, and AI agents from silently overwriting rep-verified CRM data without burning HubSpot workflow credits on shadow-staging hacks. Instant-download Founding Rulepack v1.0 + Software License.">
+  <meta property="og:title" content="WriteGuard for CRM — Pre-Write CRM Data-Integrity Software">
+  <meta property="og:description" content="Deterministic source precedence, monotonic lifecycle locks, and fail-closed circuit breakers for HubSpot, Clay, n8n, and MCP. Calculate your monthly staging credit bleed live.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4ED8'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <script id="writeguard-polar-config">
+    /* =========================================================================
+       OPERATOR CHECKOUT CONFIGURATION (Polar.sh Merchant of Record)
+       Replace the "#checkout-*" placeholder strings below with your live
+       Polar.sh Checkout URLs (e.g. "https://buy.polar.sh/polar_cl_...") before
+       deploying to Cloudflare Pages and submitting Polar Account Review.
+       ========================================================================= */
+    window.POLAR_CHECKOUT_URLS = {
+      pro: "#checkout-pro",       // Pro (1 Portal) — $49/mo (4,900 USDc/mo)
+      agency: "#checkout-agency", // Agency (Up to 25 Portals) — $149/mo (14,900 USDc/mo)
+      scale: "#checkout-scale"    // Scale / Self-Hosted VPC (Unlimited) — $299/mo (29,900 USDc/mo)
+    };
+    window.WRITEGUARD_SUPPORT_EMAIL = "mariostosic0806@gmail.com";
+  </script>
+
+  <style>
+    :root {
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F5F9;
+      --hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --cobalt: #1D4ED8;
+      --cobalt-hover: #1E40AF;
+      --cobalt-tint: #EFF6FF;
+      --allow-ink: #15803D;
+      --allow-bg: #DCFCE7;
+      --block-ink: #B91C1C;
+      --block-bg: #FEE2E2;
+      --warn-ink: #B45309;
+      --warn-bg: #FEF3C7;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --max-w: 1120px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+      background-color: var(--canvas);
+      overflow-x: clip;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    code.mono {
+      font-size: 0.875em;
+      background: var(--surface-subtle);
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    pre code,
+    pre code.mono {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    section[id],
+    article[id] {
+      scroll-margin-top: 76px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    a {
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--cobalt-hover);
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -48px;
+      left: 16px;
+      z-index: 200;
+      padding: 10px 16px;
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+    }
+
+    .skip-link:focus {
+      top: 12px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(248, 250, 252, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 64px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .brand:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .site-nav a {
+      color: var(--ink-muted);
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .site-nav a:hover {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+
+    .btn-primary:hover {
+      background: var(--cobalt-hover);
+      border-color: var(--cobalt-hover);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: #94A3B8;
+    }
+
+    .btn-sm {
+      padding: 8px 14px;
+      font-size: 13px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Sections & Typography */
+    section {
+      padding-block: 64px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hero {
+      padding-top: 56px;
+      padding-bottom: 56px;
+      background: var(--surface);
+    }
+
+    .context-line {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+
+    .section-index {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    h1 {
+      margin: 0 0 18px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.14;
+      letter-spacing: -0.025em;
+      font-weight: 700;
+      max-width: 28ch;
+      color: var(--ink);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(23px, 2.8vw, 30px);
+      line-height: 1.22;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .lead {
+      margin: 0 0 28px;
+      font-size: 17px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 64ch;
+    }
+
+    .section-intro {
+      margin: 0 0 28px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 66ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    /* 4-Column Ledger Strip */
+    .ledger-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      background: var(--canvas);
+    }
+
+    .ledger-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .ledger-cell:last-child {
+      border-right: 0;
+    }
+
+    .ledger-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .ledger-val {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Problem Ledger Rows */
+    .problem-list {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .problem-row {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 260px) minmax(0, 1fr);
+      gap: 20px;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--hairline);
+      align-items: baseline;
+    }
+
+    .problem-num {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .problem-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .problem-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-muted);
+    }
+
+    /* Focal Workbench Frame */
+    .workbench {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .workbench-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .workbench-bar-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Preset Chips */
+    .preset-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .chip:hover {
+      background: var(--surface-subtle);
+      border-color: #94A3B8;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--cobalt-tint);
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    /* Calculator Layout */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    }
+
+    .calc-inputs {
+      padding: 24px;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .calc-output {
+      padding: 24px;
+      background: #FCFDFE;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-head label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .num-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .num-input {
+      width: 96px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: right;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    .range-input {
+      width: 100%;
+      accent-color: var(--cobalt);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .calc-hero-metric {
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-left: 3px solid var(--cobalt);
+      border-radius: var(--radius-sm);
+    }
+
+    .calc-hero-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .calc-hero-value {
+      font-size: clamp(28px, 3.4vw, 36px);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .calc-hero-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .calc-ledger {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .calc-ledger li {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--hairline);
+      font-size: 14px;
+    }
+
+    .calc-ledger .item-meta {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .calc-ledger .item-amount {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      text-align: right;
+    }
+
+    .calc-ledger .item-usdc {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .calc-note {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin: 0;
+      padding-top: 6px;
+    }
+
+    .calc-warning-box {
+      padding: 12px 14px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .calc-warning-box.visible {
+      display: block;
+    }
+
+    /* Semantic Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .badge-allow {
+      background: var(--allow-bg);
+      color: var(--allow-ink);
+    }
+
+    .badge-block {
+      background: var(--block-bg);
+      color: var(--block-ink);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .badge-info {
+      background: var(--cobalt-tint);
+      color: var(--cobalt);
+    }
+
+    /* Simulator Section */
+    .policy-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .policy-step {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .sim-controls {
+      padding: 16px 20px;
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sim-status-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface);
+    }
+
+    .sim-stat {
+      padding: 14px 20px;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .sim-stat:last-child {
+      border-right: 0;
+    }
+
+    .sim-stat-label {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .sim-stat-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .diff-table th {
+      text-align: left;
+      padding: 11px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--canvas);
+      border-bottom: 1px solid var(--hairline);
+      white-space: nowrap;
+    }
+
+    .diff-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+      color: var(--ink);
+    }
+
+    .diff-table tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .cell-sub {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .batch-summary-bar {
+      display: none;
+      padding: 14px 20px;
+      background: var(--cobalt-tint);
+      border-top: 1px solid var(--hairline);
+      font-size: 14px;
+      color: var(--ink);
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .batch-summary-bar.visible {
+      display: flex;
+    }
+
+    .json-drawer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: var(--canvas);
+      border-top: 1px solid var(--hairline);
+    }
+
+    .json-drawer {
+      display: none;
+      padding: 16px 20px;
+      background: #0F172A;
+      color: #E2E8F0;
+      border-top: 1px solid var(--hairline);
+      overflow-x: auto;
+    }
+
+    .json-drawer.open {
+      display: block;
+    }
+
+    .json-drawer pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    /* Rulepack Manifest Table */
+    .manifest-list {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .manifest-row {
+      display: grid;
+      grid-template-columns: minmax(0, 290px) minmax(0, 1fr) auto;
+      gap: 20px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--hairline);
+      align-items: start;
+    }
+
+    .manifest-file {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .manifest-kind {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .manifest-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    /* Pricing Grid */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .plan-col {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .plan-col.featured {
+      border-color: var(--cobalt);
+      border-top-width: 3px;
+    }
+
+    .plan-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .plan-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin: 10px 0 4px;
+    }
+
+    .plan-price {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .plan-period {
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .plan-scope {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin: 0 0 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .plan-features {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .check-mark {
+      color: var(--allow-ink);
+      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1.5;
+    }
+
+    .guarantee-strip {
+      margin-top: 24px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .guarantee-strip strong {
+      color: var(--ink);
+    }
+
+    /* Read-Only X-Ray Section */
+    .xray-modes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .xray-panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      min-width: 0;
+    }
+
+    .xray-panel p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--ink-muted);
+    }
+
+    .code-snippet-wrap {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      overflow-x: auto;
+      max-width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .code-snippet-wrap pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: 1px solid var(--hairline);
+      border-left: 1px solid var(--hairline);
+      background: var(--surface);
+    }
+
+    .check-item {
+      padding: 14px 16px;
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .check-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cobalt);
+      flex-shrink: 0;
+    }
+
+    .check-body strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .check-body span {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* FAQ */
+    .faq-list {
+      border-top: 1px solid var(--hairline);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .faq-item summary {
+      list-style: none;
+      padding: 18px 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-item summary::after {
+      content: "+";
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .faq-item[open] summary::after {
+      content: "−";
+      color: var(--cobalt);
+    }
+
+    .faq-body {
+      padding: 0 0 18px;
+      font-size: 15px;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+
+    .faq-body p {
+      margin: 0;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--surface);
+      padding-block: 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .footer-links a:hover {
+      color: var(--ink);
+    }
+
+    .footer-legal {
+      margin: 0;
+      max-width: 84ch;
+      line-height: 1.65;
+    }
+
+    /* Checkout Fallback Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--ink);
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-subtle);
+    }
+
+    .modal-meta {
+      padding: 14px 16px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      margin: 14px 0;
+      font-size: 14px;
+    }
+
+    .modal-meta p {
+      margin: 0 0 6px;
+    }
+
+    .modal-meta p:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .ledger-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .ledger-cell:nth-child(2) {
+        border-right: 0;
+      }
+      .ledger-cell:nth-child(1),
+      .ledger-cell:nth-child(2) {
+        border-bottom: 1px solid var(--hairline);
+      }
+      .calc-grid,
+      .pricing-grid,
+      .xray-modes {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .calc-inputs {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .manifest-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .container {
+        padding-inline: 16px;
+      }
+      section {
+        padding-block: 44px;
+      }
+      .hero {
+        padding-top: 36px;
+        padding-bottom: 36px;
+      }
+      .site-nav {
+        display: none;
+      }
+      .problem-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .sim-status-strip {
+        grid-template-columns: 1fr;
+      }
+      .sim-stat {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .sim-stat:last-child {
+        border-bottom: 0;
+      }
+      .checklist-grid {
+        grid-template-columns: 1fr;
+      }
+      .ledger-strip {
+        grid-template-columns: 1fr;
+      }
+      .ledger-cell {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .ledger-cell:last-child {
+        border-bottom: 0;
+      }
+      /* Stack diff table cleanly on narrow viewports to avoid cramped columns */
+      .diff-table thead {
+        display: none;
+      }
+      .diff-table,
+      .diff-table tbody,
+      .diff-table tr,
+      .diff-table td {
+        display: block;
+        width: 100%;
+      }
+      .diff-table tr {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .diff-table tr:last-child {
+        border-bottom: 0;
+      }
+      .diff-table td {
+        padding: 4px 0;
+        border-bottom: 0;
+      }
+      .diff-table td::before {
+        content: attr(data-label);
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-muted);
+        margin-bottom: 2px;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+    }
+
+    /* Coarse Pointer Touch Targets >= 44x44px */
+    @media (pointer: coarse) {
+      .btn,
+      .chip,
+      .modal-close,
+      .num-input,
+      .faq-item summary,
+      .footer-links a {
+        min-height: 44px;
+      }
+      .modal-close {
+        min-width: 44px;
+      }
+      .range-input {
+        min-height: 44px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="WriteGuard for CRM home">
+        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#1D4ED8"></rect>
+          <path d="M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path>
+          <path d="M12.5 16.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span>WriteGuard for CRM</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="demo.html">2-Min Demo</a>
+        <a href="#calculator">Credit Calculator</a>
+        <a href="#simulator">Diff Simulator</a>
+        <a href="#rulepack">Rulepack v1.0</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#xray">Read-Only X-Ray</a>
+      </nav>
+
+      <a class="btn btn-primary btn-sm" href="#pricing">Get Rulepack v1.0</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="container">
+        <p class="context-line">Built for HubSpot, Clay, n8n, and MCP write governance</p>
+        <h1>Stop automated enrichments from overwriting rep-verified CRM data — without shadow-property credit bleed.</h1>
+        <p class="lead">
+          Deterministic pre-write source precedence, monotonic lifecycle locks, and a 2-node fail-closed circuit breaker. Instant-download Founding Rulepack v1.0 + Software License built for RevOps engineers and multi-portal agencies.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#pricing">Get Founding Rulepack v1.0</a>
+          <a class="btn btn-secondary" href="demo.html">Watch 2-min walkthrough</a>
+          <a class="btn btn-secondary" href="#simulator">Test write-conflict simulator</a>
+        </div>
+
+        <div class="ledger-strip" aria-label="Key product invariants">
+          <div class="ledger-cell">
+            <span class="ledger-label">Precedence hierarchy</span>
+            <span class="ledger-val">Human rep &gt; Billing &gt; Clay &gt; MCP</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-label">Avoided staging meter</span>
+            <span class="ledger-val tabular">$0.03 / HubSpot workflow action</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-label">Runtime LLM token burn</span>
+            <span class="ledger-val tabular">$0 (100% deterministic rules)</span>
+          </div>
+          <div class="ledger-cell">
+            <span class="ledger-label">Fulfillment on checkout</span>
+            <span class="ledger-val">Instant .zip + Polar License Key</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Ledger -->
+    <section aria-labelledby="problem-heading">
+      <div class="container">
+        <p class="section-index">01 / Measured platform economics</p>
+        <h2 id="problem-heading">Why HubSpot + Clay stacks either corrupt rep data or bleed workflow credits</h2>
+        <p class="section-intro">
+          Teams paying <span class="tabular">$495/mo</span> for Clay Growth CRM auto-sync face an architectural gap: neither native integrations nor HubSpot remote MCP enforce pre-write source precedence or bulk velocity caps.
+        </p>
+
+        <div class="problem-list">
+          <div class="problem-row">
+            <span class="problem-num tabular">01</span>
+            <h3 class="problem-title">Direct writes clobber human edits</h3>
+            <p class="problem-desc">
+              Clay, n8n, and AI agents silently overwrite rep-verified phone numbers, job titles, and lifecycle stages. Native HubSpot CRM restore runs post-hoc for <span class="tabular">14</span> days only — after sequences and deal routing have already fired.
+            </p>
+          </div>
+
+          <div class="problem-row">
+            <span class="problem-num tabular">02</span>
+            <h3 class="problem-title">Shadow staging burns metered credits</h3>
+            <p class="problem-desc">
+              Pushing payloads into <code class="mono">clay_staging_*</code> shadow columns and copying via HubSpot workflows triggers <span class="tabular">3</span> credits (<span class="tabular">$0.03</span>) per action on the first <span class="tabular">10,000</span> monthly actions — <span class="tabular">$270/mo</span> on <span class="tabular">3,000</span> synced contacts per portal, or forces a <span class="tabular">$720–$800/mo</span> Data Hub Pro upgrade.
+            </p>
+          </div>
+
+          <div class="problem-row">
+            <span class="problem-num tabular">03</span>
+            <h3 class="problem-title">Post-write batch cleaners arrive too late</h3>
+            <p class="problem-desc">
+              Scheduled batch hygiene tools (<span class="tabular">$25–$800/mo</span>) deduplicate records after the database has already been mutated, with no pre-write proxy, sentinel blocker, or fail-closed pre-email gate for incoming API payloads.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Workbench 1: Shadow-Staging Credit-Bleed Calculator -->
+    <section id="calculator" aria-labelledby="calc-heading">
+      <div class="container">
+        <p class="section-index">02 / Shadow-Staging Credit-Bleed Calculator</p>
+        <h2 id="calc-heading">Calculate exact monthly HubSpot staging bleed and Clay duplicate waste</h2>
+        <p class="section-intro">
+          Models HubSpot's published Flexible Seats-and-Credits workflow action tiers and Clay Growth re-enrichment rates using exact integer cent arithmetic in your browser.
+        </p>
+
+        <div class="workbench">
+          <div class="workbench-bar">
+            <span class="workbench-bar-title">Quick scenarios</span>
+            <div class="preset-group" role="group" aria-label="Calculator scenario presets">
+              <button type="button" class="chip" data-calc-preset="agency10" aria-pressed="true">Agency (10 portals)</button>
+              <button type="button" class="chip" data-calc-preset="single" aria-pressed="false">Single portal (3k rows)</button>
+              <button type="button" class="chip" data-calc-preset="midmarket" aria-pressed="false">Mid-market (10k rows)</button>
+              <button type="button" class="chip" data-calc-preset="scale30" aria-pressed="false">Large agency (30 portals)</button>
+            </div>
+          </div>
+
+          <div class="calc-grid">
+            <div class="calc-inputs">
+              <div class="field-group">
+                <div class="field-head">
+                  <label for="in-portals">Client Portals</label>
+                  <div class="num-input-wrap">
+                    <input id="in-portals" class="num-input tabular" type="number" min="1" max="50" step="1" value="10" aria-describedby="hint-portals">
+                  </div>
+                </div>
+                <input id="rng-portals" class="range-input" type="range" min="1" max="50" step="1" value="10" aria-label="Client Portals slider">
+                <span id="hint-portals" class="field-hint">Range: 1 to 50 HubSpot portals managed</span>
+              </div>
+
+              <div class="field-group">
+                <div class="field-head">
+                  <label for="in-records">Monthly Synced Records / Portal</label>
+                  <div class="num-input-wrap">
+                    <input id="in-records" class="num-input tabular" type="number" min="500" max="50000" step="500" value="2500" aria-describedby="hint-records">
+                  </div>
+                </div>
+                <input id="rng-records" class="range-input" type="range" min="500" max="50000" step="500" value="2500" aria-label="Monthly Synced Records per Portal slider">
+                <span id="hint-records" class="field-hint">Contacts or companies routed through staging copy workflows each month</span>
+              </div>
+
+              <div class="field-group">
+                <div class="field-head">
+                  <label for="in-actions">Staging Workflow Actions / Record</label>
+                  <div class="num-input-wrap">
+                    <input id="in-actions" class="num-input tabular" type="number" min="2" max="4" step="1" value="3" aria-describedby="hint-actions">
+                  </div>
+                </div>
+                <input id="rng-actions" class="range-input" type="range" min="2" max="4" step="1" value="3" aria-label="Staging Workflow Actions per Record slider">
+                <span id="hint-actions" class="field-hint">Typical staging pattern: Check if blank + Copy staging + Clear staging = 3 actions</span>
+              </div>
+
+              <div class="field-group">
+                <div class="field-head">
+                  <label for="in-dup">Wasted Duplicate Clay Rows / Mo</label>
+                  <div class="num-input-wrap">
+                    <input id="in-dup" class="num-input tabular" type="number" min="0" max="10000" step="100" value="1000" aria-describedby="hint-dup">
+                  </div>
+                </div>
+                <input id="rng-dup" class="range-input" type="range" min="0" max="10000" step="100" value="1000" aria-label="Wasted Duplicate Clay Rows per Month slider">
+                <span id="hint-dup" class="field-hint">Rows re-enriched or re-pushed without pre-write change detection (3 Data Credits + 2 Actions/row)</span>
+              </div>
+
+              <p class="calc-note">
+                HubSpot piecewise meter (0 free credits remaining, 10-credit billing increments): 3c/action (1–10k), 2c/action (10k–55k), 50c/100 (55k–100k), 10c/100 (100k+). Clay Growth meter: 5c/Data Credit + 51c/100 Actions.
+              </p>
+            </div>
+
+            <div class="calc-output" aria-live="polite">
+              <div>
+                <div class="calc-hero-metric">
+                  <div class="calc-hero-label">Estimated net monthly savings</div>
+                  <div id="out-net-savings" class="calc-hero-value tabular">$2,261.20/mo</div>
+                  <div id="out-annual-savings" class="calc-hero-sub tabular">$27,134.40/yr net after Agency license ($149/mo)</div>
+                </div>
+
+                <div id="out-low-bleed-note" class="calc-warning-box" role="status"></div>
+
+                <ul class="calc-ledger" aria-label="Monthly credit bleed breakdown">
+                  <li>
+                    <div>
+                      <strong>HubSpot shadow-staging bleed</strong>
+                      <span id="out-hs-meta" class="item-meta tabular">75,000 staging actions/mo across 10 portals ($225/portal)</span>
+                    </div>
+                    <div class="item-amount tabular">
+                      <span id="out-hs-bleed">$2,250/mo</span>
+                      <span id="out-hs-usdc" class="item-usdc">225,000 USDc</span>
+                    </div>
+                  </li>
+                  <li>
+                    <div>
+                      <strong>Clay duplicate re-run waste</strong>
+                      <span id="out-clay-meta" class="item-meta tabular">1,000 rows × (3 Data Credits + 2 Actions)</span>
+                    </div>
+                    <div class="item-amount tabular">
+                      <span id="out-clay-bleed">$160.20/mo</span>
+                      <span id="out-clay-usdc" class="item-usdc">16,020 USDc</span>
+                    </div>
+                  </li>
+                  <li>
+                    <div>
+                      <strong>Combined monthly waste</strong>
+                      <span class="item-meta">HubSpot staging credits + Clay duplicate rows</span>
+                    </div>
+                    <div class="item-amount tabular">
+                      <span id="out-total-bleed">$2,410.20/mo</span>
+                      <span id="out-total-usdc" class="item-usdc">241,020 USDc</span>
+                    </div>
+                  </li>
+                  <li>
+                    <div>
+                      <strong>Recommended WriteGuard tier</strong>
+                      <span id="out-tier-scope" class="item-meta">Up to 25 client portals included</span>
+                    </div>
+                    <div class="item-amount tabular">
+                      <span id="out-tier-badge" class="badge badge-info">Agency</span>
+                      <span id="out-tier-price" class="item-usdc">$149/mo (14,900 USDc)</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              <a id="out-tier-cta" class="btn btn-primary btn-block" href="#checkout-agency" data-checkout-tier="agency">
+                Get Agency License — $149/mo
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Workbench 2: Dry-Run Write-Conflict Diff Simulator -->
+    <section id="simulator" aria-labelledby="sim-heading">
+      <div class="container">
+        <p class="section-index">03 / Dry-Run Write-Conflict Diff Simulator</p>
+        <h2 id="sim-heading">Inspect how every incoming CRM payload is evaluated before a single live write</h2>
+        <p class="section-intro">
+          Test five real-world HubSpot + Clay + n8n + MCP write conflicts or run a full <span class="tabular">3,000</span>-row batch preview. Every verdict is deterministic, defaults to dry-run preview, and drives a fail-closed Pre-Email Circuit Breaker.
+        </p>
+
+        <div class="workbench">
+          <div class="policy-bar" aria-label="Active source-precedence policy">
+            <span>Active source precedence:</span>
+            <span class="policy-step">1. Human rep edit</span>
+            <span aria-hidden="true">&gt;</span>
+            <span class="policy-step">2. Billing / ERP</span>
+            <span aria-hidden="true">&gt;</span>
+            <span class="policy-step">3. Clay enrichment</span>
+            <span aria-hidden="true">&gt;</span>
+            <span class="policy-step">4. n8n / AI agent</span>
+            <span aria-hidden="true">&gt;</span>
+            <span class="policy-step">5. Web form</span>
+          </div>
+
+          <div class="sim-controls">
+            <div class="preset-group" role="group" aria-label="Write conflict scenario presets">
+              <button type="button" class="chip" data-sim-preset="rep-phone" aria-pressed="true">Clay overwrites rep phone</button>
+              <button type="button" class="chip" data-sim-preset="blank-title" aria-pressed="false">Blank job title safe fill</button>
+              <button type="button" class="chip" data-sim-preset="lifecycle-downgrade" aria-pressed="false">n8n downgrades opportunity &rarr; lead</button>
+              <button type="button" class="chip" data-sim-preset="mcp-sentinel" aria-pressed="false">MCP agent sends &ldquo;N/A&rdquo; sentinel</button>
+              <button type="button" class="chip" data-sim-preset="velocity-cap" aria-pressed="false">Runaway loop hits velocity cap</button>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-sim-batch" data-sim-preset="batch-3000" aria-pressed="false">
+              Simulate full 3,000-row batch
+            </button>
+          </div>
+
+          <div class="sim-status-strip" aria-live="polite">
+            <div class="sim-stat">
+              <span class="sim-stat-label">Pre-Email Circuit Breaker</span>
+              <div id="sim-breaker-status" class="sim-stat-val">
+                <span class="badge badge-block">Halted — fail-closed</span>
+              </div>
+            </div>
+            <div class="sim-stat">
+              <span class="sim-stat-label">HubSpot staging credits saved</span>
+              <div id="sim-credits-saved" class="sim-stat-val tabular">$0.09 (3 skipped actions)</div>
+            </div>
+            <div class="sim-stat">
+              <span class="sim-stat-label">Execution mode</span>
+              <div id="sim-mode-label" class="sim-stat-val">Dry-Run Preview (0 live writes)</div>
+            </div>
+          </div>
+
+          <div class="table-wrap" aria-live="polite">
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th scope="col">Record &amp; Field</th>
+                  <th scope="col">Current Live Value</th>
+                  <th scope="col">Incoming Payload</th>
+                  <th scope="col">Firewall Verdict</th>
+                  <th scope="col">Reason &amp; Credits Saved</th>
+                </tr>
+              </thead>
+              <tbody id="sim-tbody">
+                <!-- Populated deterministically by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="sim-batch-summary" class="batch-summary-bar tabular" aria-live="polite">
+            <span><strong>Batch total (3,000 rows/mo):</strong> 2,388 allowed blank fills, 612 blocked conflicts, 0 rep overwrites</span>
+            <span><strong>Monthly staging bleed eliminated:</strong> $270/mo (27,000 USDc)</span>
+          </div>
+
+          <div class="json-drawer-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-json" aria-expanded="false" aria-controls="sim-json-drawer">
+              Inspect raw JSON diff
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-json" hidden>
+              Copy JSON payload
+            </button>
+          </div>
+
+          <div id="sim-json-drawer" class="json-drawer" role="region" aria-label="Deterministic raw JSON diff">
+            <pre><code id="sim-json-code"></code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instant Digital Deliverables (Polar AUP Compliant) -->
+    <section id="rulepack" aria-labelledby="rulepack-heading">
+      <div class="container">
+        <p class="section-index">04 / Instant software delivery</p>
+        <h2 id="rulepack-heading">What you download immediately on checkout (Founding Rulepack v1.0 + License)</h2>
+        <p class="section-intro">
+          WriteGuard for CRM is instant-fulfillment B2B CRM data-integrity and API write-governance software. Every license delivers the complete deterministic software bundle (<code class="mono">writeguard-crm-founding-rulepack-v1.0.zip</code>) and a cryptographic Polar License Key immediately upon purchase.
+        </p>
+
+        <div class="manifest-list">
+          <div class="manifest-row">
+            <div>
+              <span class="manifest-file">prewrite-firewall-n8n-v1.0.json</span>
+              <span class="manifest-kind">Importable n8n v1+ workflow</span>
+            </div>
+            <p class="manifest-desc">
+              Ready-to-import deterministic pre-write governance workflow with webhook trigger, embedded 5-tier precedence engine, dry-run diff gate, 2-node fail-closed Pre-Email Circuit Breaker, and sanitized HubSpot contact patch stub.
+            </p>
+            <span class="badge badge-allow">Instant download</span>
+          </div>
+
+          <div class="manifest-row">
+            <div>
+              <span class="manifest-file">firewall-engine.mjs</span>
+              <span class="manifest-kind">Zero-dependency ES module</span>
+            </div>
+            <p class="manifest-desc">
+              Pure deterministic evaluation module enforcing source precedence, partial human-edit lock protection across watched fields, monotonic lifecycle guards, sentinel rejection, webhook idempotency/self-echo filtering, and velocity limits.
+            </p>
+            <span class="badge badge-allow">Instant download</span>
+          </div>
+
+          <div class="manifest-row">
+            <div>
+              <span class="manifest-file">clay-staging-eliminator-schema.csv</span>
+              <span class="manifest-kind">32-row governance matrix</span>
+            </div>
+            <p class="manifest-desc">
+              Complete Contact, Company, and Deal field-precedence matrix specifying rank rules, blank-fill permissions, monotonic stage flags, sentinel filters, and retirement steps for legacy <code class="mono">clay_staging_*</code> columns.
+            </p>
+            <span class="badge badge-allow">Instant download</span>
+          </div>
+
+          <div class="manifest-row">
+            <div>
+              <span class="manifest-file">readonly-xray-audit-kit.md</span>
+              <span class="manifest-kind">Self-serve diagnostic protocol</span>
+            </div>
+            <p class="manifest-desc">
+              15-minute read-only exposure checklist covering Mode A native HubSpot CSV exports and Mode B read-only API <code class="mono">curl</code> commands (explicitly honoring HubSpot's <code class="mono">propertiesWithHistory</code> endpoint rules).
+            </p>
+            <span class="badge badge-allow">Instant download</span>
+          </div>
+
+          <div class="manifest-row">
+            <div>
+              <span class="manifest-file">verify_firewall_logic.mjs + License Key</span>
+              <span class="manifest-kind">Automated test suite &amp; entitlement</span>
+            </div>
+            <p class="manifest-desc">
+              Automated Node.js verification suite covering 7 state-machine edge cases (self-echo, out-of-order events, concurrent triggers, partial manual edits, overlapping rules, deleted records, velocity boundaries) plus your Polar Software License Key for v1.x releases and hosted OAuth Split-App updates.
+            </p>
+            <span class="badge badge-info">License key</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="pricing" aria-labelledby="pricing-heading">
+      <div class="container">
+        <p class="section-index">05 / Founding software licenses</p>
+        <h2 id="pricing-heading">Flat monthly software licensing with zero per-record credit tax</h2>
+        <p class="section-intro">
+          Every tier includes immediate Polar File Downloads of <code class="mono">Founding Rulepack v1.0</code>, your Polar Software License Key, automated v1.x rulepack updates, and a <span class="tabular">14</span>-day <span class="tabular">100%</span> refund guarantee.
+        </p>
+
+        <div class="pricing-grid">
+          <!-- Pro -->
+          <article class="plan-col" id="checkout-pro">
+            <div>
+              <div class="plan-head-row">
+                <h3>Pro</h3>
+                <span class="badge badge-info">Single portal</span>
+              </div>
+              <div class="plan-price-row">
+                <span class="plan-price tabular">$49</span>
+                <span class="plan-period">/month</span>
+              </div>
+              <p class="plan-scope tabular">1 production CRM portal, unlimited rules</p>
+
+              <ul class="plan-features">
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Instant download of Founding Rulepack v1.0 (.zip)</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Polar Software License Key + v1.x updates</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>n8n Pre-Write Firewall JSON + ES Module engine</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>32-row Clay Staging-Eliminator Schema &amp; X-Ray Kit</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Hosted OAuth Split-App access included on release</span></li>
+              </ul>
+            </div>
+
+            <a class="btn btn-secondary btn-block" href="#checkout-pro" data-checkout-tier="pro">
+              Get Pro License — $49/mo
+            </a>
+          </article>
+
+          <!-- Agency -->
+          <article class="plan-col featured" id="checkout-agency">
+            <div>
+              <div class="plan-head-row">
+                <h3>Agency</h3>
+                <span class="badge badge-allow">RevOps teams</span>
+              </div>
+              <div class="plan-price-row">
+                <span class="plan-price tabular">$149</span>
+                <span class="plan-period">/month</span>
+              </div>
+              <p class="plan-scope tabular">Up to 25 client portals ($5.96/portal/mo)</p>
+
+              <ul class="plan-features">
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Everything in Pro licensed for up to 25 client portals</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Multi-portal agency Dry-Run Diff report templates</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Versioned v1.x rulepack updates &amp; release changelogs via Polar</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>2-Node Fail-Closed Pre-Email Circuit Breaker blueprints</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Priority schema updates &amp; multi-portal OAuth release</span></li>
+              </ul>
+            </div>
+
+            <a class="btn btn-primary btn-block" href="#checkout-agency" data-checkout-tier="agency">
+              Get Agency License — $149/mo
+            </a>
+          </article>
+
+          <!-- Scale -->
+          <article class="plan-col" id="checkout-scale">
+            <div>
+              <div class="plan-head-row">
+                <h3>Scale / VPC</h3>
+                <span class="badge badge-info">Unlimited portals</span>
+              </div>
+              <div class="plan-price-row">
+                <span class="plan-price tabular">$299</span>
+                <span class="plan-period">/month</span>
+              </div>
+              <p class="plan-scope tabular">Unlimited portals, self-hosted VPC container</p>
+
+              <ul class="plan-features">
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Everything in Agency across unlimited CRM portals</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Self-hosted container deployment license entitlement</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Zero external PII egress inside your own VPC</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Custom source-precedence &amp; velocity threshold presets</span></li>
+                <li><span class="check-mark" aria-hidden="true">&#10003;</span><span>Direct engineering support channel via email</span></li>
+              </ul>
+            </div>
+
+            <a class="btn btn-secondary btn-block" href="#checkout-scale" data-checkout-tier="scale">
+              Get Scale License — $299/mo
+            </a>
+          </article>
+        </div>
+
+        <div class="guarantee-strip">
+          <strong>14-Day 100% Refund Guarantee:</strong> Checkout is processed by Polar.sh (Merchant of Record) with immediate download of Founding Rulepack v1.0 and your License Key. If WriteGuard for CRM does not fit your HubSpot, Clay, or n8n stack, request a full 100% refund within 14 days — see our <a href="refund.html">Refund Policy</a>.
+        </div>
+      </div>
+    </section>
+
+    <!-- Free Self-Serve 15-Min Read-Only X-Ray -->
+    <section id="xray" aria-labelledby="xray-heading">
+      <div class="container">
+        <p class="section-index">06 / Self-serve read-only diagnostic</p>
+        <h2 id="xray-heading">Verify your portal's 10 overwrite surfaces in 15 minutes — zero write access</h2>
+        <p class="section-intro">
+          Run the read-only X-Ray protocol yourself before installing any write-governance rulepack. No write scopes are requested, and all diagnostics work on anonymized or hashed records.
+        </p>
+
+        <div class="xray-modes">
+          <div class="xray-panel">
+            <h3>Mode A: Zero-token HubSpot CSV export</h3>
+            <p>
+              Fastest check for agency teams without API setup. Export two native files from HubSpot UI:
+            </p>
+            <ol style="margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 8px;">
+              <li><strong style="color: var(--ink);">Property History CSV:</strong> Contacts &rarr; Actions &rarr; Export &rarr; Include property history for <code class="mono">phone</code>, <code class="mono">jobtitle</code>, <code class="mono">lifecyclestage</code>, <code class="mono">hs_lead_status</code>, <code class="mono">company</code>, and <code class="mono">hubspot_owner_id</code> (30-day window).</li>
+              <li><strong style="color: var(--ink);">Property Schema CSV:</strong> Settings &rarr; Properties &rarr; Export Contact &amp; Company properties to count <code class="mono">clay_staging_*</code> shadow columns.</li>
+            </ol>
+          </div>
+
+          <div class="xray-panel">
+            <h3>Mode B: Read-only Private App <code class="mono">curl</code> check</h3>
+            <p>
+              Uses strictly <code class="mono">.read</code> scopes only (<code class="mono">crm.objects.contacts.read</code>, <code class="mono">crm.schemas.contacts.read</code>). Avoids HubSpot's <code class="mono">/search</code> endpoint, which omits <code class="mono">propertiesWithHistory</code>.
+            </p>
+            <div class="code-snippet-wrap">
+              <pre><code id="xray-curl-code"># 1. Sample read-only property history (0 write scopes)
+curl -s "https://api.hubapi.com/crm/v3/objects/contacts?limit=25&amp;propertiesWithHistory=jobtitle,phone,lifecyclestage,hs_lead_status" \
+  -H "Authorization: Bearer $HS_READONLY_TOKEN" &gt; hs_history.json
+
+# 2. Dump contact schema to detect clay_staging_* shadow bloat
+curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
+  -H "Authorization: Bearer $HS_READONLY_TOKEN" &gt; hs_schema.json</code></pre>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-curl">Copy read-only curl commands</button>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom: 14px;">10-Point Binary Exposure Checklist (Pass / Exposed)</h3>
+        <div class="checklist-grid">
+          <div class="check-item">
+            <span class="check-id tabular">01</span>
+            <div class="check-body">
+              <strong>Human-edit clobber</strong>
+              <span>Rep manual edits overwritten by newer integration, API, or AI writes in the last 30 days.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">02</span>
+            <div class="check-body">
+              <strong>Shadow-property bloat</strong>
+              <span>3 or more custom <code class="mono">clay_staging_*</code> or temp columns maintained purely to avoid overwrites.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">03</span>
+            <div class="check-body">
+              <strong>HubSpot staging credit bleed</strong>
+              <span>Copy/clear workflows burning <span class="tabular">$49+/mo</span> in workflow credits or forcing Data Hub Pro upgrades.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">04</span>
+            <div class="check-body">
+              <strong>Clay duplicate re-run waste</strong>
+              <span>10%+ of Clay Actions or Data Credits spent re-pushing unchanged or protected CRM rows.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">05</span>
+            <div class="check-body">
+              <strong>Blank &amp; sentinel clobber</strong>
+              <span>Valid fields replaced with empty strings, <code class="mono">&ldquo;N/A&rdquo;</code>, <code class="mono">&ldquo;Unknown&rdquo;</code>, or <code class="mono">&ldquo;null&rdquo;</code>.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">06</span>
+            <div class="check-body">
+              <strong>Lifecycle stage regression</strong>
+              <span>Automated writes downgrading Opportunity or Customer contacts back to Lead or Subscriber.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">07</span>
+            <div class="check-body">
+              <strong>Fail-open sequence enrollment</strong>
+              <span>Email or sequence workflows lacking an explicit 2-node fail-closed check on write verdict.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">08</span>
+            <div class="check-body">
+              <strong>Unbounded MCP &amp; OAuth write scopes</strong>
+              <span>Connected AI/MCP clients or webhooks holding broad write scopes with no velocity cap.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">09</span>
+            <div class="check-body">
+              <strong>Un-keyed webhook retries</strong>
+              <span>Webhook write-backs lacking idempotency keys or case-normalized deduplication on retries.</span>
+            </div>
+          </div>
+          <div class="check-item">
+            <span class="check-id tabular">10</span>
+            <div class="check-body">
+              <strong>Post-hoc recovery blind spot</strong>
+              <span>Irreversible downstream emails, Slack alerts, or billing syncs firing before 14-day restore can help.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <p class="section-index">07 / Technical FAQ</p>
+        <h2 id="faq-heading">Architecture, security, and billing questions</h2>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Do you proxy or store my CRM OAuth tokens?</summary>
+            <div class="faq-body">
+              <p>Never. Founding Rulepack v1.0 executes inside your own self-hosted n8n instance or Node.js runtime, so credentials stay strictly inside your infrastructure. Our upcoming hosted release uses a HubSpot-compliant Split-App OAuth 2.0 architecture with least-privilege scopes and zero third-party credential brokering.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What data operations does WriteGuard for CRM perform?</summary>
+            <div class="faq-body">
+              <p>WriteGuard for CRM is strictly deterministic B2B CRM data-integrity and API write-governance software. It evaluates incoming schema mutations against your source-precedence matrix, blocks unauthorized overwrites, and prevents malformed records from triggering downstream CRM workflows.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>How are checkout, VAT/sales tax invoices, and delivery handled?</summary>
+            <div class="faq-body">
+              <p>All payments, tax compliance, and B2B receipts are processed by Polar.sh as Merchant of Record. Immediately upon checkout completion, Polar unlocks instant download of <code class="mono">writeguard-crm-founding-rulepack-v1.0.zip</code> and issues your cryptographic Software License Key.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Does the Credit-Bleed Calculator or Diff Simulator transmit any data?</summary>
+            <div class="faq-body">
+              <p>No. Both interactive tools run 100% locally in your browser with zero external network calls, zero cookies, and zero tracking pixels. See our <a href="privacy.html">Privacy Policy</a> for full details.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>What is your refund and cancellation policy?</summary>
+            <div class="faq-body">
+              <p>Every Founding Software License is backed by a 14-day 100% refund policy through Polar. You can also cancel renewal anytime directly from the Polar Customer Portal with zero lock-in. Read our full <a href="refund.html">Refund Policy</a>.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div>
+          <strong style="color: var(--ink);">WriteGuard for CRM</strong>
+          <span> &mdash; B2B CRM Data-Integrity &amp; API Write-Governance Software</span>
+        </div>
+        <div class="footer-links">
+          <a href="mailto:mariostosic0806@gmail.com" id="footer-support-link">mariostosic0806@gmail.com</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="privacy.html">Privacy Policy</a>
+          <a href="refund.html">Refund Policy</a>
+        </div>
+      </div>
+      <p class="footer-legal">
+        WriteGuard for CRM is an independent data-governance software product built to work with HubSpot, Clay, n8n, and Model Context Protocol (MCP) workflows. It is not affiliated with, endorsed by, or sponsored by HubSpot, Inc., Clay Labs, Inc., or n8n GmbH. Orders, invoicing, and global tax/VAT compliance are handled by Polar.sh as Merchant of Record.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Polar Checkout Fallback / Setup Modal (opens ONLY when POLAR_CHECKOUT_URLS still has "#checkout-*" placeholder) -->
+  <div id="checkout-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <span class="badge badge-info" id="modal-tier-badge">Agency License</span>
+          <h3 id="modal-title" style="margin-top: 8px; margin-bottom: 0;">Complete checkout via Polar.sh</h3>
+        </div>
+        <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close checkout dialog">&times;</button>
+      </div>
+
+      <p style="margin: 0; font-size: 14px; color: var(--ink-muted);">
+        Instant digital fulfillment of <code class="mono">WriteGuard for CRM — Founding Rulepack v1.0</code> and your Polar Software License Key.
+      </p>
+
+      <div class="modal-meta">
+        <p><strong>Selected plan:</strong> <span id="modal-plan-summary" class="tabular">Agency — $149/mo (up to 25 portals)</span></p>
+        <p><strong>Included immediately:</strong> <code class="mono">prewrite-firewall-n8n-v1.0.json</code>, <code class="mono">firewall-engine.mjs</code>, <code class="mono">clay-staging-eliminator-schema.csv</code>, <code class="mono">readonly-xray-audit-kit.md</code>, <code class="mono">verify_firewall_logic.mjs</code>, and License Key.</p>
+        <p style="background: var(--warn-bg); color: var(--warn-ink); padding: 10px 12px; border-radius: 4px; margin-top: 10px;"><strong>Checkout link status:</strong> Live Polar checkout URL for <code class="mono" style="background: rgba(255,255,255,0.65); color: var(--warn-ink);" id="modal-config-key">POLAR_CHECKOUT_URLS.agency</code> is being finalized. Email support for an immediate direct Polar invoice link, or run the free read-only X-Ray protocol now.</p>
+      </div>
+
+      <div class="modal-actions">
+        <a id="modal-email-cta" class="btn btn-primary" href="mailto:mariostosic0806@gmail.com?subject=WriteGuard%20for%20CRM%20License%20Link">
+          Request direct Polar checkout link
+        </a>
+        <a id="modal-xray-cta" class="btn btn-secondary" href="#xray">
+          Run Read-Only X-Ray first
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. PURE INTEGER CURRENCY & CREDIT MATH (BigInt — ZERO FLOATS)
+         ===================================================================== */
+      function minBig(a, b) { return a < b ? a : b; }
+      function maxBig(a, b) { return a > b ? a : b; }
+
+      function formatInt(nBig) {
+        var neg = nBig < 0n;
+        var abs = neg ? -nBig : nBig;
+        var str = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return neg ? "-" + str : str;
+      }
+
+      function formatUsdc(centsBig, forceDecimals) {
+        var neg = centsBig < 0n;
+        var abs = neg ? -centsBig : centsBig;
+        var dollars = abs / 100n;
+        var rem = abs % 100n;
+        var dStr = dollars.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        var prefix = neg ? "-$" : "$";
+        if (!forceDecimals && rem === 0n) {
+          return prefix + dStr;
+        }
+        var cStr = rem < 10n ? "0" + rem.toString() : rem.toString();
+        return prefix + dStr + "." + cStr;
+      }
+
+      /* Exact piecewise integer HubSpot workflow credit & Clay duplicate meter formula */
+      function calculateStagingBleed(params) {
+        var N_portals = BigInt(params.portals);
+        var N_rec = BigInt(params.recordsPerPortal);
+        var A_rec = BigInt(params.actionsPerRecord);
+        var R_dup = BigInt(params.dupClayRows);
+        var K_free = 0n;
+        var D_row = 3n;
+
+        var A_tot_portal = N_rec * A_rec;
+        var A_tot_agency = A_tot_portal * N_portals;
+
+        var t1 = minBig(A_tot_portal, 10000n);
+        var t2 = minBig(maxBig(A_tot_portal - 10000n, 0n), 45000n);
+        var t3 = minBig(maxBig(A_tot_portal - 55000n, 0n), 45000n);
+        var t4 = maxBig(A_tot_portal - 100000n, 0n);
+
+        // Hundredths of a credit (1 credit = 100 hc), integer ceiling division
+        var credits_hc = (t1 * 300n) + (t2 * 200n) + (t3 * 50n) + (t4 * 10n);
+        var credits_used = (credits_hc + 99n) / 100n;
+        var billable_credits = maxBig(credits_used - K_free, 0n);
+
+        // HubSpot bills in 10-credit increments (1 credit = 1 USDc)
+        var hs_bleed_portal_usdc = ((billable_credits + 9n) / 10n) * 10n;
+        var hs_bleed_agency_usdc = hs_bleed_portal_usdc * N_portals;
+
+        // Clay duplicate waste: 3 Data Credits * 5 USDc + ceil(2 actions * 51 USDc / 100)
+        var clay_dc_usdc = R_dup * D_row * 5n;
+        var clay_actions_usdc = (R_dup * 2n * 51n + 99n) / 100n;
+        var clay_bleed_usdc = clay_dc_usdc + clay_actions_usdc;
+
+        var total_bleed_usdc = hs_bleed_agency_usdc + clay_bleed_usdc;
+
+        var tier;
+        if (N_portals <= 1n) {
+          tier = { id: "pro", name: "Pro", priceUsdc: 4900n, scope: "1 production CRM portal included" };
+        } else if (N_portals <= 25n) {
+          tier = { id: "agency", name: "Agency", priceUsdc: 14900n, scope: "Up to 25 client portals included" };
+        } else {
+          tier = { id: "scale", name: "Scale / VPC", priceUsdc: 29900n, scope: "Unlimited portals + self-hosted VPC" };
+        }
+
+        var net_savings_usdc = total_bleed_usdc - tier.priceUsdc;
+        var annual_net_usdc = net_savings_usdc * 12n;
+
+        return {
+          portals: N_portals,
+          actionsPerPortal: A_tot_portal,
+          actionsAgency: A_tot_agency,
+          hsBleedPortalUsdc: hs_bleed_portal_usdc,
+          hsBleedAgencyUsdc: hs_bleed_agency_usdc,
+          clayBleedUsdc: clay_bleed_usdc,
+          totalBleedUsdc: total_bleed_usdc,
+          tier: tier,
+          netSavingsUsdc: net_savings_usdc,
+          annualNetUsdc: annual_net_usdc
+        };
+      }
+
+      /* =====================================================================
+         2. CALCULATOR UI BINDING
+         ===================================================================== */
+      var calcEls = {
+        inPortals: document.getElementById("in-portals"),
+        rngPortals: document.getElementById("rng-portals"),
+        inRecords: document.getElementById("in-records"),
+        rngRecords: document.getElementById("rng-records"),
+        inActions: document.getElementById("in-actions"),
+        rngActions: document.getElementById("rng-actions"),
+        inDup: document.getElementById("in-dup"),
+        rngDup: document.getElementById("rng-dup"),
+        outNet: document.getElementById("out-net-savings"),
+        outAnnual: document.getElementById("out-annual-savings"),
+        outLowNote: document.getElementById("out-low-bleed-note"),
+        outHsMeta: document.getElementById("out-hs-meta"),
+        outHsBleed: document.getElementById("out-hs-bleed"),
+        outHsUsdc: document.getElementById("out-hs-usdc"),
+        outClayMeta: document.getElementById("out-clay-meta"),
+        outClayBleed: document.getElementById("out-clay-bleed"),
+        outClayUsdc: document.getElementById("out-clay-usdc"),
+        outTotalBleed: document.getElementById("out-total-bleed"),
+        outTotalUsdc: document.getElementById("out-total-usdc"),
+        outTierScope: document.getElementById("out-tier-scope"),
+        outTierBadge: document.getElementById("out-tier-badge"),
+        outTierPrice: document.getElementById("out-tier-price"),
+        outTierCta: document.getElementById("out-tier-cta")
+      };
+
+      var CALC_PRESETS = {
+        agency10: { portals: 10, records: 2500, actions: 3, dup: 1000 },
+        single: { portals: 1, records: 3000, actions: 3, dup: 0 },
+        midmarket: { portals: 1, records: 10000, actions: 3, dup: 1000 },
+        scale30: { portals: 30, records: 2500, actions: 3, dup: 2500 }
+      };
+
+      function clampInt(raw, min, max, fallback) {
+        var parsed = parseInt(String(raw), 10);
+        if (Number.isNaN(parsed)) return fallback;
+        if (parsed < min) return min;
+        if (parsed > max) return max;
+        return parsed;
+      }
+
+      function syncCalcPresetButtons(p, r, a, d) {
+        var buttons = document.querySelectorAll("[data-calc-preset]");
+        buttons.forEach(function (btn) {
+          var key = btn.getAttribute("data-calc-preset");
+          var cfg = CALC_PRESETS[key];
+          var match = cfg && cfg.portals === p && cfg.records === r && cfg.actions === a && cfg.dup === d;
+          btn.setAttribute("aria-pressed", match ? "true" : "false");
+        });
+      }
+
+      function renderCalculator() {
+        var portals = clampInt(calcEls.inPortals.value, 1, 50, 10);
+        var records = clampInt(calcEls.inRecords.value, 500, 50000, 2500);
+        var actions = clampInt(calcEls.inActions.value, 2, 4, 3);
+        var dup = clampInt(calcEls.inDup.value, 0, 10000, 1000);
+
+        calcEls.rngPortals.value = String(portals);
+        calcEls.rngRecords.value = String(records);
+        calcEls.rngActions.value = String(actions);
+        calcEls.rngDup.value = String(dup);
+
+        var res = calculateStagingBleed({
+          portals: portals,
+          recordsPerPortal: records,
+          actionsPerRecord: actions,
+          dupClayRows: dup
+        });
+
+        var tierPriceStr = formatUsdc(res.tier.priceUsdc) + "/mo";
+        var hsBleedStr = formatUsdc(res.hsBleedAgencyUsdc) + "/mo";
+        var clayBleedStr = formatUsdc(res.clayBleedUsdc, res.clayBleedUsdc % 100n !== 0n) + "/mo";
+        var totalBleedStr = formatUsdc(res.totalBleedUsdc, res.totalBleedUsdc % 100n !== 0n) + "/mo";
+
+        if (res.netSavingsUsdc >= 0n) {
+          calcEls.outNet.textContent = formatUsdc(res.netSavingsUsdc, res.netSavingsUsdc % 100n !== 0n) + "/mo";
+          calcEls.outAnnual.textContent = formatUsdc(res.annualNetUsdc, res.annualNetUsdc % 100n !== 0n) + "/yr net after " + res.tier.name + " license (" + tierPriceStr + ")";
+          calcEls.outLowNote.classList.remove("visible");
+          calcEls.outLowNote.textContent = "";
+        } else {
+          calcEls.outNet.textContent = formatUsdc(res.netSavingsUsdc, res.netSavingsUsdc % 100n !== 0n) + "/mo";
+          calcEls.outAnnual.textContent = "Direct credit bleed (" + totalBleedStr + ") is below " + res.tier.name + " (" + tierPriceStr + ")";
+          calcEls.outLowNote.textContent = "At this sync volume, monthly credit savings alone do not offset the license fee. Use WriteGuard primarily for rep-edit and lifecycle protection, or start with the free Read-Only X-Ray below.";
+          calcEls.outLowNote.classList.add("visible");
+        }
+
+        var portalWord = portals === 1 ? "1 portal" : formatInt(res.portals) + " portals";
+        calcEls.outHsMeta.textContent = formatInt(res.actionsAgency) + " staging actions/mo across " + portalWord + " (" + formatUsdc(res.hsBleedPortalUsdc) + "/portal)";
+        calcEls.outHsBleed.textContent = hsBleedStr;
+        calcEls.outHsUsdc.textContent = formatInt(res.hsBleedAgencyUsdc) + " USDc";
+
+        calcEls.outClayMeta.textContent = formatInt(BigInt(dup)) + " duplicate rows × (3 Data Credits + 2 Actions)";
+        calcEls.outClayBleed.textContent = clayBleedStr;
+        calcEls.outClayUsdc.textContent = formatInt(res.clayBleedUsdc) + " USDc";
+
+        calcEls.outTotalBleed.textContent = totalBleedStr;
+        calcEls.outTotalUsdc.textContent = formatInt(res.totalBleedUsdc) + " USDc";
+
+        calcEls.outTierScope.textContent = res.tier.scope;
+        calcEls.outTierBadge.textContent = res.tier.name;
+        calcEls.outTierPrice.textContent = tierPriceStr + " (" + formatInt(res.tier.priceUsdc) + " USDc)";
+
+        calcEls.outTierCta.setAttribute("data-checkout-tier", res.tier.id);
+        calcEls.outTierCta.setAttribute("href", getCheckoutHref(res.tier.id));
+        calcEls.outTierCta.textContent = "Get " + res.tier.name + " License — " + tierPriceStr;
+
+        syncCalcPresetButtons(portals, records, actions, dup);
+      }
+
+      function bindPair(numEl, rngEl, min, max, fallback) {
+        rngEl.addEventListener("input", function () {
+          numEl.value = rngEl.value;
+          renderCalculator();
+        });
+        numEl.addEventListener("input", function () {
+          renderCalculator();
+        });
+        numEl.addEventListener("blur", function () {
+          var v = clampInt(numEl.value, min, max, fallback);
+          numEl.value = String(v);
+          rngEl.value = String(v);
+          renderCalculator();
+        });
+      }
+
+      bindPair(calcEls.inPortals, calcEls.rngPortals, 1, 50, 10);
+      bindPair(calcEls.inRecords, calcEls.rngRecords, 500, 50000, 2500);
+      bindPair(calcEls.inActions, calcEls.rngActions, 2, 4, 3);
+      bindPair(calcEls.inDup, calcEls.rngDup, 0, 10000, 1000);
+
+      document.querySelectorAll("[data-calc-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var cfg = CALC_PRESETS[btn.getAttribute("data-calc-preset")];
+          if (!cfg) return;
+          calcEls.inPortals.value = String(cfg.portals);
+          calcEls.inRecords.value = String(cfg.records);
+          calcEls.inActions.value = String(cfg.actions);
+          calcEls.inDup.value = String(cfg.dup);
+          renderCalculator();
+        });
+      });
+
+      /* =====================================================================
+         3. DRY-RUN WRITE-CONFLICT DIFF SIMULATOR (DETERMINISTIC ENGINE)
+         ===================================================================== */
+      var SIM_SCENARIOS = {
+        "rep-phone": {
+          breakerBadgeClass: "badge-block",
+          breakerLabel: "Halted — fail-closed",
+          creditsSavedUsdc: 9n,
+          creditsDetail: "3 skipped HubSpot staging actions",
+          modeLabel: "Dry-Run Preview (0 live writes)",
+          isBatch: false,
+          rows: [
+            {
+              record: "cnt_94812",
+              fieldLabel: "Phone",
+              fieldKey: "phone",
+              liveVal: "+1-555-0192",
+              liveSource: "Human rep edit (Rank 1)",
+              incomingVal: "+1-555-0100",
+              incomingSource: "Clay enrichment (Rank 3)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — human edit protected",
+              reason: "Higher-rank human edit preserved; zero shadow staging copy required.",
+              savedUsdc: 9n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            record_id: "cnt_94812",
+            property: "phone",
+            current_state: { value: "+1-555-0192", source: "CRM_UI", rank: 1 },
+            incoming_payload: { value: "+1-555-0100", source: "CLAY_ENRICHMENT", rank: 3 },
+            verdict: "BLOCK_PROTECTED",
+            pre_email_gate_allow: false,
+            allowed_patch: {},
+            credits_saved_usdc: 9,
+            warnings: ["HUMAN_EDIT_LOCK_PRESERVED"]
+          }
+        },
+        "blank-title": {
+          breakerBadgeClass: "badge-allow",
+          breakerLabel: "Cleared — safe write verified",
+          creditsSavedUsdc: 9n,
+          creditsDetail: "3 skipped HubSpot staging actions",
+          modeLabel: "Dry-Run Preview (0 live writes)",
+          isBatch: false,
+          rows: [
+            {
+              record: "cnt_94812",
+              fieldLabel: "Job title",
+              fieldKey: "jobtitle",
+              liveVal: "(empty)",
+              liveSource: "No prior value",
+              incomingVal: "VP Revenue Operations",
+              incomingSource: "Clay enrichment (Rank 3)",
+              verdictClass: "badge-allow",
+              verdictText: "Allowed — blank field filled",
+              reason: "Target property is empty and incoming value passed sentinel checks; direct patch cleared.",
+              savedUsdc: 9n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            record_id: "cnt_94812",
+            property: "jobtitle",
+            current_state: { value: "", source: null, rank: null },
+            incoming_payload: { value: "VP Revenue Operations", source: "CLAY_ENRICHMENT", rank: 3 },
+            verdict: "ALLOW_FILL_BLANK",
+            pre_email_gate_allow: true,
+            allowed_patch: { jobtitle: "VP Revenue Operations" },
+            credits_saved_usdc: 9,
+            warnings: []
+          }
+        },
+        "lifecycle-downgrade": {
+          breakerBadgeClass: "badge-block",
+          breakerLabel: "Halted — fail-closed",
+          creditsSavedUsdc: 9n,
+          creditsDetail: "3 skipped actions + pipeline intact",
+          modeLabel: "Dry-Run Preview (0 live writes)",
+          isBatch: false,
+          rows: [
+            {
+              record: "cnt_95104",
+              fieldLabel: "Lifecycle stage",
+              fieldKey: "lifecyclestage",
+              liveVal: "Opportunity",
+              liveSource: "Human rep edit (Rank 1)",
+              incomingVal: "Lead",
+              incomingSource: "n8n workflow (Rank 4)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — lifecycle downgrade",
+              reason: "Monotonic funnel guard rejected backward stage move (Opportunity → Lead).",
+              savedUsdc: 9n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            record_id: "cnt_95104",
+            property: "lifecyclestage",
+            current_state: { value: "opportunity", stage_order: 5, source: "CRM_UI", rank: 1 },
+            incoming_payload: { value: "lead", stage_order: 2, source: "N8N_MCP_AGENT", rank: 4 },
+            verdict: "BLOCK_REGRESSION",
+            pre_email_gate_allow: false,
+            allowed_patch: {},
+            credits_saved_usdc: 9,
+            warnings: ["MONOTONIC_LIFECYCLE_GUARD_TRIGGERED"]
+          }
+        },
+        "mcp-sentinel": {
+          breakerBadgeClass: "badge-block",
+          breakerLabel: "Halted — fail-closed",
+          creditsSavedUsdc: 9n,
+          creditsDetail: "3 skipped actions + merge token safe",
+          modeLabel: "Dry-Run Preview (0 live writes)",
+          isBatch: false,
+          rows: [
+            {
+              record: "cnt_95331",
+              fieldLabel: "Company",
+              fieldKey: "company",
+              liveVal: "Acme Corp",
+              liveSource: "Billing / Stripe (Rank 2)",
+              incomingVal: "\"N/A\"",
+              incomingSource: "MCP AI agent (Rank 4)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — placeholder rejected",
+              reason: "Sentinel filter caught \"N/A\" before clobbering verified billing record and email merge tags.",
+              savedUsdc: 9n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            record_id: "cnt_95331",
+            property: "company",
+            current_state: { value: "Acme Corp", source: "ERP_STRIPE", rank: 2 },
+            incoming_payload: { value: "N/A", source: "N8N_MCP_AGENT", rank: 4 },
+            verdict: "BLOCK_SENTINEL",
+            pre_email_gate_allow: false,
+            allowed_patch: {},
+            credits_saved_usdc: 9,
+            warnings: ["SENTINEL_PLACEHOLDER_REJECTED"]
+          }
+        },
+        "velocity-cap": {
+          breakerBadgeClass: "badge-warn",
+          breakerLabel: "Locked — velocity circuit breaker tripped",
+          creditsSavedUsdc: 2250n,
+          creditsDetail: "750 runaway loop actions stopped",
+          modeLabel: "Dry-Run Preview (0 live writes)",
+          isBatch: false,
+          rows: [
+            {
+              record: "batch_loop_804",
+              fieldLabel: "Lead status",
+              fieldKey: "hs_lead_status",
+              liveVal: "In progress",
+              liveSource: "Human rep edit (Rank 1)",
+              incomingVal: "Open (write #101/min)",
+              incomingSource: "n8n retry loop (Rank 4)",
+              verdictClass: "badge-warn",
+              verdictText: "Tripped — velocity cap reached",
+              reason: "Exceeded 100 writes/min ceiling (250 queued); remaining writes quarantined fail-closed.",
+              savedUsdc: 2250n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            batch_id: "batch_loop_804",
+            property: "hs_lead_status",
+            window_seconds: 60,
+            max_writes_per_window: 100,
+            observed_writes_in_window: 250,
+            verdict: "BLOCK_VELOCITY_CAP",
+            circuit_breaker_tripped: true,
+            pre_email_gate_allow: false,
+            allowed_patch: {},
+            credits_saved_usdc: 2250,
+            warnings: ["BULK_VELOCITY_CAP_EXCEEDED", "FAIL_CLOSED_QUARANTINE_ACTIVE"]
+          }
+        },
+        "batch-3000": {
+          breakerBadgeClass: "badge-allow",
+          breakerLabel: "Active — 612 isolated / 2,388 cleared",
+          creditsSavedUsdc: 27000n,
+          creditsDetail: "9,000 staging actions avoided on 1 portal",
+          modeLabel: "Full 3,000-row Dry-Run Batch (0 live writes)",
+          isBatch: true,
+          rows: [
+            {
+              record: "cnt_94812",
+              fieldLabel: "Phone",
+              fieldKey: "phone",
+              liveVal: "+1-555-0192",
+              liveSource: "Human rep edit (Rank 1)",
+              incomingVal: "+1-555-0100",
+              incomingSource: "Clay enrichment (Rank 3)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — human edit protected",
+              reason: "318 rep-edited fields protected across batch.",
+              savedUsdc: 9n
+            },
+            {
+              record: "cnt_94812",
+              fieldLabel: "Job title",
+              fieldKey: "jobtitle",
+              liveVal: "(empty)",
+              liveSource: "No prior value",
+              incomingVal: "VP Revenue Operations",
+              incomingSource: "Clay enrichment (Rank 3)",
+              verdictClass: "badge-allow",
+              verdictText: "Allowed — blank field filled",
+              reason: "2,388 blank fields cleared for direct write without staging columns.",
+              savedUsdc: 9n
+            },
+            {
+              record: "cnt_95104",
+              fieldLabel: "Lifecycle stage",
+              fieldKey: "lifecyclestage",
+              liveVal: "Opportunity",
+              liveSource: "Human rep edit (Rank 1)",
+              incomingVal: "Lead",
+              incomingSource: "n8n workflow (Rank 4)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — lifecycle downgrade",
+              reason: "124 automated funnel regressions prevented.",
+              savedUsdc: 9n
+            },
+            {
+              record: "cnt_95331",
+              fieldLabel: "Company",
+              fieldKey: "company",
+              liveVal: "Acme Corp",
+              liveSource: "Billing / Stripe (Rank 2)",
+              incomingVal: "\"N/A\"",
+              incomingSource: "MCP AI agent (Rank 4)",
+              verdictClass: "badge-block",
+              verdictText: "Blocked — placeholder rejected",
+              reason: "142 sentinel placeholders + 28 duplicate retry loops halted.",
+              savedUsdc: 9n
+            }
+          ],
+          rawJson: {
+            dry_run: true,
+            evaluated_at_utc: "2026-12-05T19:16:00Z",
+            batch_rows_evaluated: 3000,
+            actions_per_record_avoided: 3,
+            verdict_counts: {
+              ALLOW_FILL_BLANK: 2388,
+              BLOCK_PROTECTED: 318,
+              BLOCK_REGRESSION: 124,
+              BLOCK_SENTINEL: 142,
+              BLOCK_DUPLICATE_OR_VELOCITY: 28
+            },
+            pre_email_gate_summary: {
+              cleared_for_sequence: 2388,
+              halted_fail_closed: 612
+            },
+            deletedRecords: [],
+            credits_saved_usdc: 27000,
+            shadow_staging_workflows_required: 0
+          }
+        }
+      };
+
+      var simTbody = document.getElementById("sim-tbody");
+      var simBreaker = document.getElementById("sim-breaker-status");
+      var simCredits = document.getElementById("sim-credits-saved");
+      var simMode = document.getElementById("sim-mode-label");
+      var simBatchBar = document.getElementById("sim-batch-summary");
+      var simJsonCode = document.getElementById("sim-json-code");
+      var simJsonDrawer = document.getElementById("sim-json-drawer");
+      var btnToggleJson = document.getElementById("btn-toggle-json");
+      var btnCopyJson = document.getElementById("btn-copy-json");
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderSimulator(presetKey) {
+        var sc = SIM_SCENARIOS[presetKey] || SIM_SCENARIOS["rep-phone"];
+
+        document.querySelectorAll("[data-sim-preset]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", btn.getAttribute("data-sim-preset") === presetKey ? "true" : "false");
+        });
+
+        simBreaker.innerHTML = '<span class="badge ' + sc.breakerBadgeClass + '">' + escapeHtml(sc.breakerLabel) + "</span>";
+        simCredits.textContent = formatUsdc(sc.creditsSavedUsdc, sc.creditsSavedUsdc < 100n || sc.creditsSavedUsdc % 100n !== 0n) + " (" + sc.creditsDetail + ")";
+        simMode.textContent = sc.modeLabel;
+
+        if (sc.isBatch) {
+          simBatchBar.classList.add("visible");
+        } else {
+          simBatchBar.classList.remove("visible");
+        }
+
+        simTbody.innerHTML = sc.rows.map(function (row) {
+          var savedFormatted = formatUsdc(row.savedUsdc, row.savedUsdc < 100n || row.savedUsdc % 100n !== 0n);
+          return (
+            "<tr>" +
+              '<td data-label="Record &amp; Field"><strong>' + escapeHtml(row.fieldLabel) + '</strong><span class="cell-sub mono">' + escapeHtml(row.record) + " / " + escapeHtml(row.fieldKey) + "</span></td>" +
+              '<td data-label="Current Live Value">' + escapeHtml(row.liveVal) + '<span class="cell-sub">' + escapeHtml(row.liveSource) + "</span></td>" +
+              '<td data-label="Incoming Payload">' + escapeHtml(row.incomingVal) + '<span class="cell-sub">' + escapeHtml(row.incomingSource) + "</span></td>" +
+              '<td data-label="Firewall Verdict"><span class="badge ' + row.verdictClass + '">' + escapeHtml(row.verdictText) + "</span></td>" +
+              '<td data-label="Reason &amp; Credits Saved">' + escapeHtml(row.reason) + '<span class="cell-sub tabular">Saved: ' + escapeHtml(savedFormatted) + " (" + formatInt(row.savedUsdc) + " USDc)</span></td>" +
+            "</tr>"
+          );
+        }).join("");
+
+        simJsonCode.textContent = JSON.stringify(sc.rawJson, null, 2);
+      }
+
+      document.querySelectorAll("[data-sim-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          renderSimulator(btn.getAttribute("data-sim-preset"));
+        });
+      });
+
+      btnToggleJson.addEventListener("click", function () {
+        var isOpen = simJsonDrawer.classList.toggle("open");
+        btnToggleJson.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        btnToggleJson.textContent = isOpen ? "Hide raw JSON diff" : "Inspect raw JSON diff";
+        btnCopyJson.hidden = !isOpen;
+      });
+
+      btnCopyJson.addEventListener("click", function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(simJsonCode.textContent).then(function () {
+            btnCopyJson.textContent = "Copied JSON";
+            setTimeout(function () { btnCopyJson.textContent = "Copy JSON payload"; }, 1800);
+          }).catch(function () {});
+        }
+      });
+
+      var btnCopyCurl = document.getElementById("btn-copy-curl");
+      var xrayCurlCode = document.getElementById("xray-curl-code");
+      if (btnCopyCurl && xrayCurlCode) {
+        btnCopyCurl.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(xrayCurlCode.textContent).then(function () {
+              btnCopyCurl.textContent = "Copied read-only commands";
+              setTimeout(function () { btnCopyCurl.textContent = "Copy read-only curl commands"; }, 1800);
+            }).catch(function () {});
+          }
+        });
+      }
+
+      /* =====================================================================
+         4. POLAR CHECKOUT LINK WIRING & FALLBACK MODAL
+         ===================================================================== */
+      var PLAN_META = {
+        pro: { badge: "Pro License", summary: "Pro — $49/mo (1 production portal · 4,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.pro" },
+        agency: { badge: "Agency License", summary: "Agency — $149/mo (up to 25 client portals · 14,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.agency" },
+        scale: { badge: "Scale / VPC License", summary: "Scale / Self-Hosted VPC — $299/mo (unlimited portals · 29,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.scale" }
+      };
+
+      function getCheckoutHref(tierId) {
+        var urls = window.POLAR_CHECKOUT_URLS || {};
+        var url = urls[tierId];
+        if (typeof url === "string" && /^https:\/\//i.test(url)) {
+          return url;
+        }
+        return "#checkout-" + tierId;
+      }
+
+      var modal = document.getElementById("checkout-modal");
+      var modalCloseBtn = document.getElementById("modal-close-btn");
+      var modalTierBadge = document.getElementById("modal-tier-badge");
+      var modalPlanSummary = document.getElementById("modal-plan-summary");
+      var modalConfigKey = document.getElementById("modal-config-key");
+      var modalEmailCta = document.getElementById("modal-email-cta");
+      var modalXrayCta = document.getElementById("modal-xray-cta");
+      var lastTriggerEl = null;
+
+      function openCheckoutModal(tierId, triggerEl) {
+        var meta = PLAN_META[tierId] || PLAN_META.agency;
+        var supportEmail = window.WRITEGUARD_SUPPORT_EMAIL || "mariostosic0806@gmail.com";
+        lastTriggerEl = triggerEl || null;
+        modalTierBadge.textContent = meta.badge;
+        modalPlanSummary.textContent = meta.summary;
+        modalConfigKey.textContent = meta.key;
+        modalEmailCta.setAttribute(
+          "href",
+          "mailto:" + supportEmail + "?subject=" + encodeURIComponent("WriteGuard for CRM — " + meta.badge + " Polar Checkout Link")
+        );
+        modal.hidden = false;
+        modal.classList.add("open");
+        modalCloseBtn.focus();
+      }
+
+      function closeCheckoutModal() {
+        modal.classList.remove("open");
+        modal.hidden = true;
+        if (lastTriggerEl && typeof lastTriggerEl.focus === "function") {
+          lastTriggerEl.focus();
+        }
+      }
+
+      function wireCheckoutLinks() {
+        var supportEmail = window.WRITEGUARD_SUPPORT_EMAIL || "mariostosic0806@gmail.com";
+        var footerSupport = document.getElementById("footer-support-link");
+        if (footerSupport) {
+          footerSupport.textContent = supportEmail;
+          footerSupport.setAttribute("href", "mailto:" + supportEmail);
+        }
+
+        document.querySelectorAll("[data-checkout-tier]").forEach(function (el) {
+          var tierId = el.getAttribute("data-checkout-tier");
+          var href = getCheckoutHref(tierId);
+          el.setAttribute("href", href);
+          if (/^https:\/\//i.test(href)) {
+            el.setAttribute("rel", "noopener noreferrer");
+          }
+          el.addEventListener("click", function (ev) {
+            var currentTier = el.getAttribute("data-checkout-tier");
+            var currentHref = getCheckoutHref(currentTier);
+            if (!/^https:\/\//i.test(currentHref)) {
+              ev.preventDefault();
+              openCheckoutModal(currentTier, el);
+            }
+          });
+        });
+      }
+
+      modalCloseBtn.addEventListener("click", closeCheckoutModal);
+      modalXrayCta.addEventListener("click", closeCheckoutModal);
+      modal.addEventListener("click", function (ev) {
+        if (ev.target === modal) closeCheckoutModal();
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && modal.classList.contains("open")) {
+          closeCheckoutModal();
+        }
+      });
+
+      /* Initialize all interactive modules */
+      wireCheckoutLinks();
+      renderCalculator();
+      renderSimulator("rep-phone");
+    })();
+  </script>
+</body>
+</html>
