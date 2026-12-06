@@ -736,13 +736,111 @@
     .dv-video-stage video a {
       color: var(--lime);
     }
+    .dv-scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 8px 4px;
+    }
+    .dv-play-btn {
+      width: 38px;
+      height: 38px;
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--on-lime);
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+    .dv-play-btn:hover {
+      background: var(--lime-2);
+    }
+    .dv-play-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+    .dv-scrubber-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .dv-scrubber {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .dv-scrubber::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(
+        to right,
+        var(--lime) 0%,
+        var(--lime) var(--seek-pct, 0%),
+        rgba(255, 255, 255, 0.22) var(--seek-pct, 0%),
+        rgba(255, 255, 255, 0.22) 100%
+      );
+    }
+    .dv-scrubber::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      margin-top: -5px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 2px solid var(--night);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+    .dv-scrubber:hover::-webkit-slider-thumb {
+      transform: scale(1.12);
+    }
+    .dv-scrubber::-moz-range-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .dv-scrubber::-moz-range-progress {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+    }
+    .dv-scrubber::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--lime);
+      border: 2px solid var(--night);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    .dv-seek-badge {
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--on-night);
+      font-family: var(--font-mono);
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+    }
+    .dv-seek-badge.is-ready {
+      color: var(--lime);
+    }
     .dv-stage-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
-      padding: 12px 8px 4px;
+      padding: 8px 8px 4px;
       font-size: var(--fs-sm);
       color: var(--on-night-muted);
     }
@@ -1061,9 +1159,12 @@
 
     /* Coarse-pointer touch target floor >= 44x44px (FIX-06) */
     @media (pointer: coarse) {
-      :where(button, .dv-btn, .dv-icon-btn, .chapter-btn, .dv-rail-link, .dv-dock-link, .dv-footer-links a, .dv-stage-download) {
+      :where(button, .dv-btn, .dv-icon-btn, .dv-play-btn, .chapter-btn, .dv-rail-link, .dv-dock-link, .dv-footer-links a, .dv-stage-download) {
         min-width: 44px;
         min-height: 44px;
+      }
+      .dv-scrubber {
+        height: 44px;
       }
       .dv-footer-links a,
       .dv-stage-download {
@@ -1287,10 +1388,32 @@
 
         <div class="dv-video-frame dv-dark-surface">
           <div class="dv-video-stage">
-            <video id="demo-video" controls preload="metadata" poster="/demo-poster.png" playsinline>
-              <source src="/demo-xray.mp4" type="video/mp4">
+            <video id="demo-video" src="/demo-xray.mp4" controls preload="auto" poster="/demo-poster.png" playsinline>
               Your browser does not support embedded MP4 video. <a href="/demo-xray.mp4">Download the walkthrough MP4</a>.
             </video>
+          </div>
+          <div class="dv-scrubber-row">
+            <button type="button" class="dv-play-btn" id="btn-video-play" aria-label="Play walkthrough" title="Play walkthrough">
+              <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="8 5 19 12 8 19 8 5"/>
+              </svg>
+              <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden>
+                <rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>
+              </svg>
+            </button>
+            <div class="dv-scrubber-wrap">
+              <input
+                type="range"
+                class="dv-scrubber"
+                id="demo-scrubber"
+                min="0"
+                max="153.69"
+                step="0.1"
+                value="0"
+                aria-label="Seek walkthrough timeline"
+                aria-valuetext="0:00 of 2:33"
+              >
+            </div>
           </div>
           <div class="dv-stage-bar">
             <span class="dv-now-playing">
@@ -1298,7 +1421,8 @@
               <span id="active-chapter-readout">Chapter 01 · The Silent HubSpot + Clay Write Leak</span>
             </span>
             <div class="dv-stage-meta">
-              <span class="dv-time-chip tabular" id="video-time-readout">0:00 / 2:35</span>
+              <span class="dv-seek-badge" id="video-seek-status">Loading seek index…</span>
+              <span class="dv-time-chip tabular" id="video-time-readout">0:00 / 2:33</span>
               <a class="dv-stage-download" href="/demo-xray.mp4" download>Download MP4</a>
             </div>
           </div>
@@ -1510,12 +1634,23 @@
         });
       }
 
-      /* Interactive 6-Chapter Video Controller with Live Highlighting */
+      /* Interactive 6-Chapter Video Controller with Blob Random-Access Seeking */
+      var VIDEO_URL = "/demo-xray.mp4";
+      var FALLBACK_DURATION = 153.69;
       var video = document.getElementById("demo-video");
+      var playBtn = document.getElementById("btn-video-play");
+      var iconPlay = document.getElementById("icon-play");
+      var iconPause = document.getElementById("icon-pause");
+      var scrubber = document.getElementById("demo-scrubber");
+      var seekStatusEl = document.getElementById("video-seek-status");
       var chapterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-seek]"));
       var readoutEl = document.getElementById("active-chapter-readout");
       var timeEl = document.getElementById("video-time-readout");
+      var blobUrl = null;
+      var blobReady = false;
+      var isScrubbing = false;
       var pendingSeek = null;
+      var playAfterBlobSwap = false;
       var ignoreZeroUntilTimeMoves = false;
       var chapters = chapterBtns.map(function (btn, idx) {
         var titleEl = btn.querySelector(".chapter-title");
@@ -1535,10 +1670,34 @@
         return mins + ":" + (secs < 10 ? "0" : "") + secs;
       }
 
-      function updateTimeDisplay(sec) {
-        if (timeEl && video) {
-          var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 155;
-          timeEl.textContent = formatTime(sec) + " / " + formatTime(dur);
+      function getDuration() {
+        return (video && isFinite(video.duration) && video.duration > 0) ? video.duration : FALLBACK_DURATION;
+      }
+
+      function updatePlayUI() {
+        if (!video || !playBtn) return;
+        var playing = !video.paused && !video.ended;
+        if (iconPlay) iconPlay.toggleAttribute("hidden", playing);
+        if (iconPause) iconPause.toggleAttribute("hidden", !playing);
+        var label = playing ? "Pause walkthrough" : "Play walkthrough";
+        playBtn.setAttribute("aria-label", label);
+        playBtn.setAttribute("title", label);
+      }
+
+      function updateScrubberVisual(sec) {
+        var dur = getDuration();
+        var clamped = Math.max(0, Math.min(dur, isFinite(sec) ? sec : 0));
+        var pct = dur > 0 ? (clamped / dur) * 100 : 0;
+        if (scrubber) {
+          scrubber.max = String(dur);
+          if (!isScrubbing) {
+            scrubber.value = String(clamped);
+          }
+          scrubber.style.setProperty("--seek-pct", pct.toFixed(2) + "%");
+          scrubber.setAttribute("aria-valuetext", formatTime(clamped) + " of " + formatTime(dur));
+        }
+        if (timeEl) {
+          timeEl.textContent = formatTime(clamped) + " / " + formatTime(dur);
         }
       }
 
@@ -1567,41 +1726,164 @@
           }
         }
         setActiveChapter(activeIdx);
-        updateTimeDisplay(currentSec);
+        updateScrubberVisual(currentSec);
+      }
+
+      function isTimeSeekableNow(targetSec) {
+        if (blobReady) return true;
+        if (!video || !video.seekable || video.seekable.length === 0) return false;
+        for (var i = 0; i < video.seekable.length; i++) {
+          if (targetSec >= video.seekable.start(i) && targetSec <= video.seekable.end(i)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function seekTo(sec, shouldPlay) {
+        if (!video || isNaN(sec)) return;
+        var dur = getDuration();
+        var target = Math.max(0, Math.min(dur, sec));
+        syncChapterFromTime(target);
+        if (scrubber) {
+          scrubber.value = String(target);
+        }
+        if (blobReady || (video.readyState >= 1 && isTimeSeekableNow(target))) {
+          pendingSeek = null;
+          ignoreZeroUntilTimeMoves = target > 0.5;
+          try { video.currentTime = target; } catch (e) {}
+          if (shouldPlay) {
+            video.play().catch(function () {});
+          }
+        } else {
+          pendingSeek = target;
+          if (shouldPlay) playAfterBlobSwap = true;
+          if (seekStatusEl) {
+            seekStatusEl.textContent = "Seeking to " + formatTime(target) + "\u2026";
+          }
+        }
+      }
+
+      function preloadSeekableBlob() {
+        if (!video || typeof window.fetch !== "function" || typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
+          return;
+        }
+        fetch(VIDEO_URL, { credentials: "same-origin" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.blob();
+          })
+          .then(function (blob) {
+            var nextBlobUrl = URL.createObjectURL(blob);
+            var wasPlaying = (!video.paused && !video.ended) || playAfterBlobSwap;
+            var savedRate = video.playbackRate || 1;
+            var savedMuted = video.muted;
+            var savedVolume = video.volume;
+            var targetTime = pendingSeek !== null ? pendingSeek : (video.currentTime || 0);
+
+            blobUrl = nextBlobUrl;
+            blobReady = true;
+            pendingSeek = targetTime;
+            playAfterBlobSwap = wasPlaying;
+
+            video.src = blobUrl;
+            video.playbackRate = savedRate;
+            video.muted = savedMuted;
+            video.volume = savedVolume;
+            video.load();
+
+            if (seekStatusEl) {
+              seekStatusEl.textContent = "Instant seek ready";
+              seekStatusEl.classList.add("is-ready");
+            }
+          })
+          .catch(function () {
+            if (seekStatusEl) {
+              seekStatusEl.textContent = "Direct stream";
+            }
+          });
+      }
+
+      if (playBtn && video) {
+        playBtn.addEventListener("click", function () {
+          if (video.paused || video.ended) {
+            video.play().catch(function () {});
+          } else {
+            video.pause();
+          }
+        });
+      }
+
+      if (scrubber && video) {
+        scrubber.addEventListener("pointerdown", function () { isScrubbing = true; });
+        scrubber.addEventListener("mousedown", function () { isScrubbing = true; });
+        scrubber.addEventListener("touchstart", function () { isScrubbing = true; }, { passive: true });
+
+        scrubber.addEventListener("input", function () {
+          var target = parseFloat(scrubber.value || "0");
+          if (isNaN(target)) return;
+          var dur = getDuration();
+          var pct = dur > 0 ? (Math.max(0, Math.min(dur, target)) / dur) * 100 : 0;
+          scrubber.style.setProperty("--seek-pct", pct.toFixed(2) + "%");
+          syncChapterFromTime(target);
+          if (blobReady) {
+            ignoreZeroUntilTimeMoves = target > 0.5;
+            try { video.currentTime = target; } catch (e) {}
+          } else {
+            pendingSeek = target;
+            if (seekStatusEl) {
+              seekStatusEl.textContent = "Seeking to " + formatTime(target) + "\u2026";
+            }
+          }
+        });
+
+        function commitScrub() {
+          isScrubbing = false;
+          var target = parseFloat(scrubber.value || "0");
+          if (!isNaN(target)) {
+            seekTo(target, !video.paused && !video.ended);
+          }
+        }
+
+        scrubber.addEventListener("change", commitScrub);
+        scrubber.addEventListener("pointerup", commitScrub);
+        scrubber.addEventListener("mouseup", commitScrub);
+        scrubber.addEventListener("touchend", commitScrub);
+        scrubber.addEventListener("pointercancel", function () { isScrubbing = false; });
+        scrubber.addEventListener("blur", function () { isScrubbing = false; });
       }
 
       chapterBtns.forEach(function (btn, idx) {
         btn.addEventListener("click", function () {
           var sec = parseFloat(btn.getAttribute("data-seek") || "0");
           setActiveChapter(idx);
-          if (!isNaN(sec) && video) {
-            ignoreZeroUntilTimeMoves = sec > 0;
-            updateTimeDisplay(sec);
-            if (video.readyState >= 1) {
-              pendingSeek = null;
-              try { video.currentTime = sec; } catch (e) {}
-            } else {
-              pendingSeek = sec;
-              try { video.currentTime = sec; } catch (e) {}
-            }
-            video.play().catch(function () {});
-          }
+          seekTo(sec, true);
         });
       });
 
       if (video) {
         video.addEventListener("loadedmetadata", function () {
+          if (scrubber && isFinite(video.duration) && video.duration > 0) {
+            scrubber.max = String(video.duration);
+          }
           if (pendingSeek !== null) {
             var target = pendingSeek;
             pendingSeek = null;
-            try { video.currentTime = target; } catch (e) {}
-            updateTimeDisplay(target);
+            if (target > 0.05) {
+              ignoreZeroUntilTimeMoves = target > 0.5;
+              try { video.currentTime = target; } catch (e) {}
+            }
+            syncChapterFromTime(target);
           } else {
-            updateTimeDisplay(video.currentTime || 0);
+            updateScrubberVisual(video.currentTime || 0);
+          }
+          if (playAfterBlobSwap) {
+            playAfterBlobSwap = false;
+            video.play().catch(function () {});
           }
         });
         video.addEventListener("timeupdate", function () {
-          if (video.seeking) return;
+          if (video.seeking || isScrubbing) return;
           var t = video.currentTime || 0;
           if (ignoreZeroUntilTimeMoves) {
             if (t < 0.5) return;
@@ -1613,8 +1895,24 @@
           var t = video.currentTime || 0;
           if (ignoreZeroUntilTimeMoves && t < 0.5) return;
           ignoreZeroUntilTimeMoves = false;
-          syncChapterFromTime(t);
+          if (!isScrubbing) {
+            syncChapterFromTime(t);
+          }
         });
+        video.addEventListener("play", updatePlayUI);
+        video.addEventListener("pause", updatePlayUI);
+        video.addEventListener("ended", updatePlayUI);
+
+        window.addEventListener("pagehide", function () {
+          if (blobUrl) {
+            URL.revokeObjectURL(blobUrl);
+            blobUrl = null;
+          }
+        });
+
+        updatePlayUI();
+        updateScrubberVisual(0);
+        preloadSeekableBlob();
       }
     })();
   </script>
