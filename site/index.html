@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light" data-motion="default" data-rail="collapsed">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +8,37 @@
   <meta property="og:title" content="WriteGuard for CRM — Pre-Write CRM Data-Integrity Software">
   <meta property="og:description" content="Deterministic source precedence, monotonic lifecycle locks, and fail-closed circuit breakers for HubSpot, Clay, n8n, and MCP. Calculate your monthly staging credit bleed live.">
   <meta property="og:type" content="website">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231D4ED8'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e2f47b'/%3E%3Cpath d='M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z' fill='none' stroke='%23141513' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.2l2.3 2.3 4.8-4.8' fill='none' stroke='%23141513' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Urbanist:wght@500;600;700&display=swap">
+
+  <!-- FOUC-free Theme & Motion Boot Script (Shared Contract: wg-theme / wg-motion, respects OS prefers-color-scheme) -->
+  <script>
+    (function () {
+      try {
+        var storedTheme = localStorage.getItem("wg-theme");
+        var theme = (storedTheme === "light" || storedTheme === "dark")
+          ? storedTheme
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var root = document.documentElement;
+        root.setAttribute("data-theme", theme);
+        root.classList.toggle("dark", theme === "dark");
+
+        var storedMotion = localStorage.getItem("wg-motion");
+        var motion = (storedMotion === "calm" || storedMotion === "default") ? storedMotion : "default";
+        root.setAttribute("data-motion", motion);
+
+        var storedRail = localStorage.getItem("wg-rail");
+        if (storedRail === "expanded" || storedRail === "collapsed") {
+          root.setAttribute("data-rail", storedRail);
+        }
+      } catch (e) {
+        /* Storage blocked; retain safe HTML defaults */
+      }
+    })();
+  </script>
 
   <script id="writeguard-polar-config">
     /* =========================================================================
@@ -26,28 +56,198 @@
   </script>
 
   <style>
+    /* =========================================================================
+       OPTION 06 — SAGE-MIST CANVAS & FLOATING OBSIDIAN RAIL (CLEAN-ROOM)
+       Light + Dark Parity | WCAG 2.1 AA Verified | All FIX-01..FIX-08 Applied
+       ========================================================================= */
     :root {
-      --canvas: #F8FAFC;
-      --surface: #FFFFFF;
-      --surface-subtle: #F1F5F9;
-      --hairline: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --ink: #0F172A;
-      --ink-muted: #475569;
-      --cobalt: #1D4ED8;
-      --cobalt-hover: #1E40AF;
-      --cobalt-tint: #EFF6FF;
-      --allow-ink: #15803D;
-      --allow-bg: #DCFCE7;
-      --block-ink: #B91C1C;
-      --block-bg: #FEE2E2;
-      --warn-ink: #B45309;
-      --warn-bg: #FEF3C7;
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
-      --radius-sm: 4px;
-      --radius-md: 6px;
-      --max-w: 1120px;
+      color-scheme: light;
+
+      /* Botanical sage-mist surface ladder */
+      --bg: #e7ebe3;
+      --card: #f5f7f2;
+      --card-2: #dfe4da;
+      --card-3: #14181212;
+      --solid-2: #d5dccf;
+      --sage-3: #c4ccbd;
+      --paper: #ffffff;
+
+      /* Floating dark structural anchors */
+      --rail: #141513;
+      --on-rail: #eef1e8;
+      --night: #141513;
+      --on-night: #eef1e8;
+      --pill: #141513;
+      --on-pill: #f5f7f2;
+
+      /* Ink hierarchy */
+      --ink: #141513;            /* 15.17:1 on --bg, 16.98:1 on --card */
+      --ink-2: #2c3029;          /* 11.13:1 on --bg */
+      --muted: #5a6156;          /* 5.30:1 on --bg, 5.94:1 on --card, 4.95:1 on --card-2 */
+
+      /* Hairlines */
+      --line: #141c1014;
+      --line-2: #141c1029;
+
+      /* Primary CTA & Volt-Lime Focal Beacon */
+      --accent: #141513;
+      --accent-hover: #2c3029;
+      --accent-ink: #f5f7f2;     /* 16.98:1 on --accent */
+      --accent-soft: #14151314;
+      --accent-text: #4b5a00;    /* 6.30:1 on --bg, 7.05:1 on --card */
+
+      --lime: #e2f47b;
+      --lime-2: #cfe756;
+      --on-lime: #141513;        /* 15.23:1 on --lime, 13.27:1 on --lime-2 */
+      --lime-text: #4b5a00;      /* Never render raw --lime as text on light surfaces */
+
+      /* Chart data series (FIX-01: explicit data-series bindings) */
+      --data: #141513;
+      --data-2: #cfe756;
+
+      /* Semantic status (FIX-03: WCAG 2.1 AA repaired for light soft pills) */
+      --good: #21632c;           /* 5.63:1 on --good-soft/card, 5.06:1/bg */
+      --good-soft: #21632c1f;
+      --warn: #854d00;           /* 5.05:1 on --warn-soft/bg */
+      --warn-soft: #d68c1426;
+      --bad: #9c2b14;            /* 5.28:1 on --bad-soft/bg, 5.88:1/card */
+      --bad-soft: #9c2b141c;
+      --info: #235587;           /* 5.44:1 on --info-soft/bg */
+      --info-soft: #2355871c;
+
+      /* Botanical stack chip hues */
+      --h0: #e3e7de;
+      --h1: #e2f47b;
+      --h2: #cfe0c6;
+      --h3: #f0dfc4;
+      --h4: #d4e2e7;
+      --h5: #ebd4ca;
+
+      /* Dual-context focus rings (FIX-02) */
+      --focus-on-light: #141513; /* 16.98:1 on --card */
+      --focus-on-dark: #e2f47b;  /* 15.23:1 on --rail / --night */
+
+      /* Typography */
+      --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --fs-h1: clamp(1.75rem, 2.6vw, 2.375rem);
+      --fs-4xl: 1.625rem;
+      --fs-3xl: 1.375rem;
+      --fs-2xl: 1.25rem;
+      --fs-xl: 1.0625rem;
+      --fs-lg: 0.9375rem;
+      --fs-body: 0.875rem;
+      --fs-md: 0.84375rem;
+      --fs-sm: 0.8125rem;
+      --fs-xs: 0.75rem;
+      --fs-2xs: 0.6875rem;
+
+      /* Concentric geometry */
+      --radius-rail: 26px;
+      --radius-card: 24px;
+      --radius-tile: 16px;
+      --radius-control: 14px;
+      --radius-button: 11px;
+      --radius-sm: 10px;
+      --radius-badge: 7px;
+      --radius-pill: 999px;
+
+      /* Layout & shell dimensions */
+      --app-max: 1480px;
+      --gutter: clamp(16px, 2vw, 30px);
+      --gap: 16px;
+      --rail-x: 14px;
+      --rail-w: 76px;
+      --rail-w-expanded: 232px;
+      --rail-current-w: var(--rail-w);
+      --topbar-h: 52px;
+      --card-pad: 20px 22px 22px;
+
+      /* Elevation & ambient glow */
+      --shadow-card: 0 1px 1px #141c100a, 0 16px 32px -24px #141c1057;
+      --shadow-lg: 0 2px 6px #141c1014, 0 34px 70px -26px #141c106b;
+      --shadow-rail: 0 26px 50px -22px #141c108c;
+      --shadow-dock: 0 20px 40px -14px #0000008c;
+      --ring-card: inset 0 0 0 1px var(--line);
+      --forecast-glow: radial-gradient(closest-side, #e2f47b52, #e2f47b00);
+
+      /* SaaS-tuned motion tokens (FIX-05: 150-320ms snappy transitions) */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-fast: 150ms;
+      --dur-pill: 220ms;
+      --dur-enter: 280ms;
+      --dur-chart: 320ms;
+      --dur-theme: 420ms;
+    }
+
+    .dark,
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #0e100d;
+      --card: #171a15;
+      --card-2: #1f231c;
+      --card-3: #ffffff12;
+      --solid-2: #2a3025;
+      --sage-3: #3a4234;
+      --paper: #f6f7f2;
+
+      --rail: #1a1d17;
+      --on-rail: #eef1e8;
+      --night: #1f231c;
+      --on-night: #eef1e8;
+      --pill: #d9ef62;
+      --on-pill: #141513;
+
+      --ink: #eef2e8;
+      --ink-2: #cdd3c6;
+      --muted: #a7afa0;
+
+      --line: #ffffff13;
+      --line-2: #ffffff26;
+
+      --accent: #d9ef62;
+      --accent-hover: #e6f68a;
+      --accent-ink: #141513;
+      --accent-soft: #d9ef6224;
+      --accent-text: #dcf06f;
+
+      --lime: #d9ef62;
+      --lime-2: #c6e047;
+      --on-lime: #141513;
+      --lime-text: #dcf06f;
+
+      --data: #f2f5ec;
+      --data-2: #d9ef62;
+
+      --good: #7ccf88;
+      --good-soft: #7ccf8824;
+      --warn: #f0b35a;
+      --warn-soft: #f0b35a26;
+      --bad: #ff8d74;
+      --bad-soft: #ff8d7424;
+      --info: #8db9ec;
+      --info-soft: #8db9ec26;
+
+      --h0: #2c3228;
+      --h1: #4a5618;
+      --h2: #2f4329;
+      --h3: #4b3b22;
+      --h4: #26393f;
+      --h5: #4a2f27;
+
+      --focus-on-light: #141513;
+      --focus-on-dark: #d9ef62;
+
+      --shadow-card: 0 1px 2px #00000059, 0 16px 32px -22px #000000d9;
+      --shadow-lg: 0 2px 6px #00000073, 0 40px 80px -28px #000000e6;
+      --shadow-rail: inset 0 0 0 1px var(--line-2), 0 26px 50px -22px #000000cc;
+    }
+
+    [data-rail="expanded"] {
+      --rail-current-w: var(--rail-w-expanded);
     }
 
     *, *::before, *::after {
@@ -62,11 +262,19 @@
     body {
       margin: 0;
       font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.6;
+      font-size: var(--fs-body);
+      font-weight: 500;
+      line-height: 1.5;
       color: var(--ink);
-      background-color: var(--canvas);
+      background-color: var(--bg);
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
       overflow-x: clip;
+    }
+
+    /* Hard Invariant: [hidden] strictly hides modals & drawers */
+    [hidden] {
+      display: none !important;
     }
 
     .tabular {
@@ -78,11 +286,18 @@
     }
 
     code.mono {
-      font-size: 0.875em;
-      background: var(--surface-subtle);
+      font-size: 0.87em;
+      background: var(--card-2);
       color: var(--ink);
-      padding: 1px 5px;
-      border-radius: 3px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .dv-dark-surface code.mono {
+      background: rgba(255, 255, 255, 0.11);
+      color: var(--on-night);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
     }
 
     pre code,
@@ -91,15 +306,7 @@
       color: inherit;
       padding: 0;
       font-size: inherit;
-    }
-
-    section[id],
-    article[id] {
-      scroll-margin-top: 76px;
-    }
-
-    [hidden] {
-      display: none !important;
+      box-shadow: none;
     }
 
     .sr-only {
@@ -114,117 +321,563 @@
       border: 0;
     }
 
+    section[id],
+    article[id] {
+      scroll-margin-top: 86px;
+    }
+
     a {
-      color: var(--cobalt);
+      color: var(--info);
       text-decoration: none;
+      transition: color var(--dur-fast) var(--ease-out);
     }
 
     a:hover {
-      color: var(--cobalt-hover);
       text-decoration: underline;
     }
 
-    :focus-visible {
-      outline: 2px solid var(--cobalt);
+    /* =========================================================================
+       DUAL-CONTEXT HIGH-CONTRAST FOCUS RINGS (FIX-02)
+       ========================================================================= */
+    :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-on-light);
       outline-offset: 2px;
-      border-radius: 3px;
+    }
+
+    .dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+    [data-theme="dark"] :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+    .dv-dark-surface :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible,
+    .dv-rail :where(a, button, [tabindex]):focus-visible,
+    .dv-mobile-dock :where(a, button, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-on-dark);
+      outline-offset: 2px;
+    }
+
+    /* Inside bright volt-lime surfaces, always use obsidian focus ring (14.37:1+ in both modes) */
+    .dv-lime-surface :where(a, button, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-on-light);
+      outline-offset: 2px;
     }
 
     .skip-link {
-      position: absolute;
-      top: -48px;
+      position: fixed;
+      top: -64px;
       left: 16px;
       z-index: 200;
-      padding: 10px 16px;
-      background: var(--cobalt);
-      color: #FFFFFF;
-      font-weight: 600;
-      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--night);
+      color: var(--lime);
+      font-weight: 700;
+      font-size: var(--fs-sm);
+      box-shadow: var(--shadow-lg);
+      transition: top var(--dur-fast) var(--ease-out);
     }
 
     .skip-link:focus {
-      top: 12px;
+      top: 14px;
       text-decoration: none;
-      color: #FFFFFF;
+      color: var(--lime);
+      outline: 2px solid var(--lime);
+      outline-offset: 2px;
     }
 
-    .container {
+    /* =========================================================================
+       VIEW TRANSITIONS API CIRCULAR THEME WIPE
+       ========================================================================= */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    /* =========================================================================
+       LIVE PULSE INDICATOR (FIX-04 compliant)
+       ========================================================================= */
+    @keyframes dv-live-pulse {
+      0%, 100% { opacity: 0.14; }
+      50% { opacity: 0.45; }
+    }
+
+    .dv-live-dot {
+      position: relative;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--good);
+      flex: none;
+    }
+
+    .dv-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background-color: var(--good);
+      opacity: 0.25;
+      animation: dv-live-pulse 2s ease-in-out infinite;
+    }
+
+    /* =========================================================================
+       FLOATING OBSIDIAN CAPSULE RAIL (Desktop >= 761px)
+       ========================================================================= */
+    .dv-rail {
+      position: fixed;
+      top: var(--rail-x);
+      bottom: var(--rail-x);
+      left: max(var(--rail-x), calc((100vw - var(--app-max)) / 2 + var(--rail-x)));
+      width: var(--rail-current-w);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-radius: var(--radius-rail);
+      background: var(--rail);
+      color: var(--on-rail);
+      box-shadow: var(--shadow-rail);
+      z-index: 40;
+      transition: width var(--dur-pill) var(--ease-out);
+    }
+
+    .dv-rail-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px;
+      border-radius: var(--radius-tile);
+      color: var(--on-rail);
+      text-decoration: none;
+      min-height: 56px;
+      overflow: hidden;
+    }
+
+    .dv-rail-brand:hover {
+      text-decoration: none;
+      color: var(--on-rail);
+    }
+
+    .dv-brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--lime);
+      color: var(--on-lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      transition: transform var(--dur-fast) var(--ease-out);
+    }
+
+    .dv-rail-brand:hover .dv-brand-mark {
+      transform: scale(1.03);
+    }
+
+    .dv-rail-brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-out);
+      white-space: nowrap;
+    }
+
+    [data-rail="expanded"] .dv-rail-brand-text {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .dv-rail-brand-name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--on-rail);
+      letter-spacing: -0.015em;
+    }
+
+    .dv-rail-brand-sub {
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+      color: rgba(238, 241, 232, 0.68);
+    }
+
+    .dv-rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+    }
+
+    .dv-rail-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dv-rail-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: var(--radius-tile);
+      color: rgba(238, 241, 232, 0.78);
+      font-size: var(--fs-md);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+
+    .dv-rail-link svg {
+      width: 21px;
+      height: 21px;
+      flex: none;
+    }
+
+    .dv-rail-link:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--on-rail);
+      text-decoration: none;
+    }
+
+    .dv-rail-link.is-active {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+
+    .dv-rail-link.is-active:hover {
+      background: var(--lime-2);
+      color: var(--on-lime);
+    }
+
+    .dv-rail-label {
+      opacity: 0;
+      transition: opacity var(--dur-fast) var(--ease-out);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    [data-rail="expanded"] .dv-rail-label {
+      opacity: 1;
+    }
+
+    .dv-rail-pill-badge {
+      margin-left: auto;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      color: var(--on-lime);
+      font-size: var(--fs-2xs);
+      font-weight: 700;
+      line-height: 1.3;
+      opacity: 0;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    [data-rail="expanded"] .dv-rail-pill-badge {
+      opacity: 1;
+    }
+
+    .dv-rail-link.is-active .dv-rail-pill-badge {
+      background: var(--on-lime);
+      color: var(--lime);
+    }
+
+    /* Tiny corner dot in collapsed state for Demo link */
+    .dv-rail-dot {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    [data-rail="expanded"] .dv-rail-dot,
+    .dv-rail-link.is-active .dv-rail-dot {
+      opacity: 0;
+    }
+
+    .dv-rail-foot {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dv-rail-toggle {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       width: 100%;
-      max-width: var(--max-w);
-      margin-inline: auto;
-      padding-inline: 24px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: var(--radius-control);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(238, 241, 232, 0.86);
+      font-family: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
     }
 
-    /* Header */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: rgba(248, 250, 252, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--hairline);
+    .dv-rail-toggle:hover {
+      background: rgba(255, 255, 255, 0.13);
+      color: var(--on-rail);
     }
 
-    .header-inner {
+    .dv-rail-toggle svg {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      transition: transform var(--dur-pill) var(--ease-out);
+    }
+
+    [data-rail="expanded"] .dv-rail-toggle svg {
+      transform: rotate(180deg);
+    }
+
+    .dv-rail-ver {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 6px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .dv-rail-monogram {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--on-lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex: none;
+    }
+
+    .dv-rail-ver-text {
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+
+    [data-rail="expanded"] .dv-rail-ver-text {
+      opacity: 1;
+    }
+
+    .dv-rail-ver-title {
+      font-size: var(--fs-sm);
+      font-weight: 700;
+      color: var(--on-rail);
+      line-height: 1.2;
+    }
+
+    .dv-rail-ver-sub {
+      font-size: var(--fs-2xs);
+      color: rgba(238, 241, 232, 0.68);
+    }
+
+    /* =========================================================================
+       WORKSPACE CANVAS & FLOATING PILL HEADER
+       ========================================================================= */
+    .dv-workspace {
+      max-width: var(--app-max);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 16px var(--gutter) 56px calc(var(--rail-x) + var(--rail-current-w) + var(--gutter));
+      transition: padding-left var(--dur-pill) var(--ease-out);
+      overflow-x: clip;
+    }
+
+    .dv-topbar {
+      position: relative;
+      z-index: 35;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
-      min-height: 64px;
+      gap: 12px;
+      min-height: var(--topbar-h);
+      margin-bottom: 24px;
     }
 
-    .brand {
+    .dv-ws-pill {
       display: inline-flex;
       align-items: center;
       gap: 10px;
+      min-height: 48px;
+      padding: 6px 16px 6px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
       color: var(--ink);
+      box-shadow: var(--ring-card), var(--shadow-card);
+      text-decoration: none;
+      max-width: 100%;
+    }
+
+    .dv-ws-pill:hover {
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .dv-ws-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--night);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
       font-weight: 700;
-      font-size: 15px;
-      letter-spacing: -0.015em;
+      flex: none;
+    }
+
+    .dv-ws-mobile-mark {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--lime);
+      color: var(--on-lime);
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .dv-ws-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .dv-ws-title {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dv-ws-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+
+    .dv-center-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      color: var(--muted);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      box-shadow: var(--ring-card), var(--shadow-card);
+      white-space: nowrap;
+    }
+
+    .dv-center-pill strong {
+      color: var(--ink);
+    }
+
+    .dv-center-sep {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--sage-3);
+    }
+
+    .dv-topbar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
-    .brand:hover {
+    .dv-icon-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--card);
       color: var(--ink);
-      text-decoration: none;
-    }
-
-    .site-nav {
-      display: flex;
+      box-shadow: var(--ring-card), var(--shadow-card);
+      display: inline-flex;
       align-items: center;
-      gap: 24px;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     }
 
-    .site-nav a {
-      color: var(--ink-muted);
-      font-size: 14px;
-      font-weight: 500;
-      white-space: nowrap;
+    .dv-icon-btn:hover {
+      background: var(--card-2);
     }
 
-    .site-nav a:hover {
-      color: var(--ink);
-      text-decoration: none;
+    .dv-icon-btn[aria-pressed="true"] {
+      background: var(--lime);
+      color: var(--on-lime);
     }
 
-    /* Buttons */
+    .dv-icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* =========================================================================
+       BUTTONS & PILL CTAS
+       ========================================================================= */
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
+      min-height: 44px;
+      padding: 10px 20px;
       font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.25;
-      border-radius: var(--radius-md);
+      font-size: var(--fs-md);
+      font-weight: 700;
+      line-height: 1.2;
+      border-radius: var(--radius-pill);
       border: 1px solid transparent;
       cursor: pointer;
       text-decoration: none;
-      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
       white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     }
 
     .btn:hover {
@@ -232,263 +885,840 @@
     }
 
     .btn-primary {
-      background: var(--cobalt);
-      color: #FFFFFF;
-      border-color: var(--cobalt);
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: var(--shadow-card);
     }
 
     .btn-primary:hover {
-      background: var(--cobalt-hover);
-      border-color: var(--cobalt-hover);
-      color: #FFFFFF;
+      background: var(--accent-hover);
+      color: var(--accent-ink);
+    }
+
+    .btn-beacon {
+      background: var(--lime);
+      color: var(--on-lime);
+      box-shadow: inset 0 0 0 1px rgba(20, 21, 19, 0.08), var(--shadow-card);
+    }
+
+    .btn-beacon:hover {
+      background: var(--lime-2);
+      color: var(--on-lime);
+    }
+
+    .dark .btn-beacon,
+    [data-theme="dark"] .btn-beacon {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-card);
+    }
+
+    .dark .btn-beacon:hover,
+    [data-theme="dark"] .btn-beacon:hover {
+      background: var(--card-2);
+      color: var(--ink);
     }
 
     .btn-secondary {
-      background: var(--surface);
+      background: var(--card);
       color: var(--ink);
-      border-color: var(--border-strong);
+      box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-card);
     }
 
     .btn-secondary:hover {
-      background: var(--surface-subtle);
+      background: var(--card-2);
       color: var(--ink);
-      border-color: #94A3B8;
+    }
+
+    .btn-paper {
+      background: var(--paper);
+      color: #141513;
+      box-shadow: var(--shadow-card);
+    }
+
+    .btn-paper:hover {
+      background: var(--lime);
+      color: #141513;
+    }
+
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--on-night);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-glass:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: var(--on-night);
+    }
+
+    .btn-lime-dark {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+
+    .btn-lime-dark:hover {
+      background: var(--lime-2);
+      color: var(--on-lime);
     }
 
     .btn-sm {
-      padding: 8px 14px;
-      font-size: 13px;
+      min-height: 38px;
+      padding: 8px 15px;
+      font-size: var(--fs-sm);
     }
 
     .btn-block {
       width: 100%;
     }
 
-    /* Sections & Typography */
-    section {
-      padding-block: 64px;
-      border-bottom: 1px solid var(--hairline);
+    /* =========================================================================
+       BENTO SURFACES & TYPOGRAPHY
+       ========================================================================= */
+    .dv-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: var(--card-pad);
+      box-shadow: var(--ring-card), var(--shadow-card);
+      min-width: 0;
     }
 
-    .hero {
-      padding-top: 56px;
-      padding-bottom: 56px;
-      background: var(--surface);
+    .dv-card-recessed {
+      background: var(--card-2);
+      border-radius: var(--radius-tile);
+      box-shadow: var(--ring-card);
+      min-width: 0;
     }
 
-    .context-line {
-      margin: 0 0 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--cobalt);
+    .dv-forecast-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--night);
+      color: var(--on-night);
+      border-radius: var(--radius-card);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
+    }
+
+    .dv-forecast-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: var(--forecast-glow);
+      pointer-events: none;
+    }
+
+    .dv-forecast-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .dv-section {
+      padding-block: 28px;
+    }
+
+    .dv-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px 20px;
+      margin-bottom: 18px;
     }
 
     .section-index {
-      margin: 0 0 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-muted);
+      margin: 0 0 6px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--lime-text);
     }
 
     h1 {
-      margin: 0 0 18px;
-      font-size: clamp(30px, 4.2vw, 44px);
-      line-height: 1.14;
+      margin: 0 0 14px;
+      font-size: var(--fs-h1);
+      font-weight: 600;
+      line-height: 1.18;
       letter-spacing: -0.025em;
-      font-weight: 700;
-      max-width: 28ch;
       color: var(--ink);
+      max-width: 30ch;
     }
 
     h2 {
-      margin: 0 0 12px;
-      font-size: clamp(23px, 2.8vw, 30px);
-      line-height: 1.22;
+      margin: 0 0 8px;
+      font-size: clamp(1.3125rem, 2vw, 1.625rem);
+      font-weight: 600;
+      line-height: 1.2;
       letter-spacing: -0.02em;
-      font-weight: 700;
       color: var(--ink);
     }
 
     h3 {
-      margin: 0 0 8px;
-      font-size: 17px;
-      line-height: 1.35;
+      margin: 0 0 6px;
+      font-size: var(--fs-lg);
       font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.005em;
       color: var(--ink);
     }
 
     .lead {
-      margin: 0 0 28px;
-      font-size: 17px;
-      line-height: 1.6;
-      color: var(--ink-muted);
-      max-width: 64ch;
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 66ch;
     }
 
     .section-intro {
-      margin: 0 0 28px;
-      font-size: 15px;
-      color: var(--ink-muted);
-      max-width: 66ch;
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 68ch;
     }
+
+    /* =========================================================================
+       EDITORIAL INLINE-PILL HERO
+       ========================================================================= */
+    .dv-hero {
+      padding-top: 4px;
+      padding-bottom: 24px;
+    }
+
+    .dv-hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px 28px;
+      margin-bottom: 22px;
+    }
+
+    .dv-hero-copy {
+      flex: 1 1 560px;
+      min-width: 0;
+    }
+
+    .context-line {
+      margin: 0 0 10px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--lime-text);
+    }
+
+    .dv-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: -0.16em;
+      min-width: 1.58em;
+      height: 1.08em;
+      padding: 0 0.34em;
+      margin: 0 0.08em;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      color: var(--on-lime);
+      box-shadow: inset 0 0 0 1px rgba(20, 21, 19, 0.08);
+    }
+
+    .dv-hero-chip svg {
+      width: 0.62em;
+      height: 0.62em;
+    }
+
+    .dv-stack-pills {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: -0.16em;
+      height: 1.08em;
+      padding: 0 0.16em;
+      margin: 0 0.08em;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      box-shadow: var(--ring-card);
+    }
+
+    .dv-stack-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 2.32em;
+      height: 2.32em;
+      border-radius: 50%;
+      font-size: 0.35em;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      border: 2px solid var(--card);
+    }
+
+    .dv-stack-dot + .dv-stack-dot {
+      margin-left: -0.5em;
+    }
+
+    .dv-stack-dot--1 { background: var(--h1); color: var(--on-lime); }
+    .dark .dv-stack-dot--1, [data-theme="dark"] .dv-stack-dot--1 { background: var(--lime); color: var(--on-lime); }
+    .dv-stack-dot--2 { background: var(--h2); }
+    .dv-stack-dot--3 { background: var(--h4); }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* 4-Cell Recessed Bento KPI Strip */
+    .dv-kpi-strip {
+      display: grid;
+      grid-template-columns: 1.25fr repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 40px;
     }
 
-    /* 4-Column Ledger Strip */
-    .ledger-strip {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      border-top: 1px solid var(--hairline);
-      border-bottom: 1px solid var(--hairline);
-      background: var(--canvas);
-    }
-
-    .ledger-cell {
+    .dv-kpi-tile {
       padding: 16px 18px;
-      border-right: 1px solid var(--hairline);
+      border-radius: var(--radius-tile);
+      background: var(--card);
+      box-shadow: var(--ring-card), var(--shadow-card);
+      min-width: 0;
     }
 
-    .ledger-cell:last-child {
-      border-right: 0;
+    .dv-kpi-tile--lead {
+      background: var(--night);
+      color: var(--on-night);
+      box-shadow: var(--shadow-card);
     }
 
-    .ledger-label {
+    .dv-kpi-label {
       display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
-    .ledger-val {
+    .dv-kpi-tile--lead .dv-kpi-label {
+      color: var(--lime);
+    }
+
+    .dv-kpi-val {
       display: block;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
+      line-height: 1.25;
       color: var(--ink);
+      letter-spacing: -0.01em;
     }
 
-    /* Problem Ledger Rows */
+    .dv-kpi-tile--lead .dv-kpi-val {
+      color: var(--on-night);
+    }
+
+    /* =========================================================================
+       PROBLEM LEDGER BENTO
+       ========================================================================= */
     .problem-list {
-      border-top: 1px solid var(--hairline);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
     }
 
-    .problem-row {
-      display: grid;
-      grid-template-columns: 44px minmax(0, 260px) minmax(0, 1fr);
-      gap: 20px;
-      padding: 20px 0;
-      border-bottom: 1px solid var(--hairline);
-      align-items: baseline;
+    .problem-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .problem-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .problem-num {
-      font-size: 13px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: var(--fs-xs);
       font-weight: 700;
-      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+
+    .problem-card:first-child .problem-num {
+      background: var(--lime);
+      color: var(--on-lime);
     }
 
     .problem-title {
       margin: 0;
       font-size: 16px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink);
     }
 
     .problem-desc {
       margin: 0;
-      font-size: 15px;
-      color: var(--ink-muted);
+      font-size: var(--fs-body);
+      line-height: 1.55;
+      color: var(--muted);
     }
 
-    /* Focal Workbench Frame */
-    .workbench {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      overflow: hidden;
+    /* =========================================================================
+       SEMANTIC BADGES (FIX-03: WCAG 2.1 AA Verified Light + Dark)
+       ========================================================================= */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      line-height: 1.3;
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
     }
 
-    .workbench-bar {
+    .badge-allow {
+      background: var(--good-soft);
+      color: var(--good);
+    }
+
+    .badge-block {
+      background: var(--bad-soft);
+      color: var(--bad);
+    }
+
+    .badge-warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-info {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .badge-lime {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+
+    .dv-dark-surface .badge-info,
+    .dv-dark-surface .badge-allow {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+
+    /* =========================================================================
+       ASYMMETRIC TWO-COLUMN BENTO TELEMETRY CALCULATOR
+       ========================================================================= */
+    .dv-bento-calc {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(328px, 31vw, 412px);
+      gap: var(--gap);
+      align-items: start;
+    }
+
+    .dv-calc-main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .dv-card-header {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
+      gap: 12px 16px;
+    }
+
+    .dv-card-title-group {
+      display: flex;
+      align-items: center;
       gap: 12px;
-      padding: 14px 20px;
-      background: var(--canvas);
-      border-bottom: 1px solid var(--hairline);
+      min-width: 0;
     }
 
-    .workbench-bar-title {
-      font-size: 13px;
-      font-weight: 600;
+    .dv-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-2);
       color: var(--ink);
+      box-shadow: var(--ring-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
     }
 
-    /* Preset Chips */
+    .dv-card-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .dv-card-subtitle {
+      margin: 2px 0 0;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+
+    /* Repaired Series Legend (FIX-01: explicit data-series bindings, zero clash) */
+    .dv-legend {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dv-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dv-legend-swatch {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex: none;
+      box-shadow: inset 0 0 0 1px var(--line-2);
+    }
+
+    .dv-legend-swatch[data-series="1"] {
+      background-color: var(--data);
+    }
+
+    .dv-legend-swatch[data-series="2"] {
+      background-color: var(--data-2);
+    }
+
+    /* Segmented Preset Bar */
+    .dv-segmented-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 18px;
+      background: var(--card-2);
+      box-shadow: var(--ring-card);
+    }
+
     .preset-group {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
+      flex: 1;
     }
 
     .chip {
       display: inline-flex;
       align-items: center;
-      padding: 7px 12px;
+      justify-content: center;
+      min-height: 36px;
+      padding: 7px 14px;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--ink-2);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-pill);
       cursor: pointer;
-      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
     }
 
     .chip:hover {
-      background: var(--surface-subtle);
-      border-color: #94A3B8;
+      background: var(--card-3);
+      color: var(--ink);
     }
 
     .chip[aria-pressed="true"] {
-      background: var(--cobalt-tint);
-      border-color: var(--cobalt);
-      color: var(--cobalt);
-      font-weight: 600;
+      background: var(--card);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: var(--ring-card), 0 2px 8px -3px rgba(20, 28, 16, 0.2);
     }
 
-    /* Calculator Layout */
-    .calc-grid {
+    .dark .chip[aria-pressed="true"],
+    [data-theme="dark"] .chip[aria-pressed="true"] {
+      background: var(--solid-2);
+      color: var(--ink);
+    }
+
+    /* Internal Calc KPI Row (mirrors Option 06 Operations KPI Strip) */
+    .dv-calc-kpis {
       display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-columns: 1.25fr repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .calc-inputs {
-      padding: 24px;
-      border-right: 1px solid var(--hairline);
+    .dv-mini-kpi {
+      padding: 13px 15px;
+      border-radius: var(--radius-tile);
+      background: var(--card-2);
+      box-shadow: var(--ring-card);
+      min-width: 0;
+    }
+
+    .dv-mini-kpi--lead {
+      background: var(--night);
+      color: var(--on-night);
+      box-shadow: none;
+    }
+
+    .dv-mini-kpi-label {
+      display: block;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .dv-mini-kpi--lead .dv-mini-kpi-label {
+      color: var(--lime);
+    }
+
+    .dv-mini-kpi-val {
+      display: block;
+      font-size: var(--fs-3xl);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .dv-mini-kpi--lead .dv-mini-kpi-val {
+      color: var(--on-night);
+    }
+
+    .dv-mini-kpi-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dv-mini-kpi--lead .dv-mini-kpi-sub {
+      color: rgba(238, 241, 232, 0.72);
+    }
+
+    /* Signature 2-Series Stacked Capsule Bar Visualization */
+    .dv-chart-wrap {
+      position: relative;
+      padding: 14px 12px 10px;
+      border-radius: var(--radius-tile);
+      background: var(--bg);
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .dv-chart-meta-bar {
       display: flex;
-      flex-direction: column;
-      gap: 22px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
     }
 
-    .calc-output {
-      padding: 24px;
-      background: #FCFDFE;
+    .dv-chart-plot {
+      position: relative;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .dv-chart-yaxis {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      padding: 2px 0 26px;
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .dv-chart-stage {
+      position: relative;
+      height: 224px;
+      padding-bottom: 26px;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    /* Subtle horizontal dashed gridlines */
+    .dv-chart-gridlines {
+      position: absolute;
+      inset: 0 0 26px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .dv-chart-gridline {
+      border-top: 1px dashed var(--line-2);
+      width: 100%;
+    }
+
+    /* Dashed License Threshold Line */
+    .dv-threshold-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 26px;
+      border-top: 1.5px dashed var(--bad);
+      pointer-events: none;
+      z-index: 4;
+      transition: bottom var(--dur-chart) var(--ease-out);
+    }
+
+    .dv-threshold-tag {
+      position: absolute;
+      right: 0;
+      top: -22px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      color: var(--bad);
+      font-size: var(--fs-2xs);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--bad-soft), var(--shadow-card);
+      white-space: nowrap;
+    }
+
+    .dv-cap-col {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .dv-cap-track {
+      position: relative;
+      width: 100%;
+      max-width: 22px;
+      height: 100%;
+      border-radius: var(--radius-pill);
+      border: 1.5px dashed var(--line-2);
+      background: transparent;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .dv-cap-col.is-peak .dv-cap-track {
+      border: 2px solid var(--lime-2);
+      background: rgba(226, 244, 123, 0.14);
+    }
+
+    .dv-cap-seg {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      transition: height var(--dur-chart) var(--ease-out);
+      min-height: 0;
+      flex-shrink: 0;
+    }
+
+    /* Series 1 (Top): HubSpot Staging Bleed */
+    .dv-cap-seg[data-series="1"] {
+      background: var(--data);
+    }
+
+    /* Series 2 (Bottom): Clay Re-Enrichment Waste */
+    .dv-cap-seg[data-series="2"] {
+      background: var(--data-2);
+    }
+
+    /* Signature bead marker dot inside top of visible capsule segments */
+    .dv-cap-seg.has-bead::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .dv-cap-seg[data-series="1"].has-bead::after {
+      background: var(--card);
+    }
+
+    .dark .dv-cap-seg[data-series="1"].has-bead::after,
+    [data-theme="dark"] .dv-cap-seg[data-series="1"].has-bead::after {
+      background: var(--rail);
+    }
+
+    .dv-cap-seg[data-series="2"].has-bead::after {
+      background: var(--on-lime);
+    }
+
+    .dv-cap-xlabel {
+      position: absolute;
+      bottom: -24px;
+      font-size: var(--fs-2xs);
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1;
+      padding: 3px 5px;
+      border-radius: var(--radius-pill);
+    }
+
+    .dv-cap-col.is-peak .dv-cap-xlabel {
+      background: var(--night);
+      color: var(--lime);
+    }
+
+    /* Calculator Inputs Bento Grid */
+    .calc-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
 
     .field-group {
+      padding: 14px 16px;
+      border-radius: var(--radius-tile);
+      background: var(--card-2);
+      box-shadow: var(--ring-card);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -498,12 +1728,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
 
     .field-head label {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: var(--fs-sm);
+      font-weight: 700;
       color: var(--ink);
     }
 
@@ -514,80 +1744,294 @@
     }
 
     .num-input {
-      width: 96px;
+      width: 92px;
       padding: 6px 10px;
-      font-family: inherit;
-      font-size: 14px;
+      font-family: var(--font-mono);
+      font-size: var(--fs-sm);
       font-weight: 600;
       text-align: right;
       color: var(--ink);
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      background: var(--card);
+      border: 1px solid var(--line-2);
+      border-radius: var(--radius-button);
     }
 
     .range-input {
       width: 100%;
-      accent-color: var(--cobalt);
+      accent-color: var(--accent);
       cursor: pointer;
-      margin: 0;
+      margin: 2px 0;
     }
 
     .field-hint {
-      font-size: 12px;
-      color: var(--ink-muted);
+      font-size: var(--fs-xs);
+      line-height: 1.4;
+      color: var(--muted);
     }
 
-    .calc-hero-metric {
-      padding: 18px 20px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-left: 3px solid var(--cobalt);
-      border-radius: var(--radius-sm);
+    .calc-note {
+      margin: 0;
+      font-size: var(--fs-xs);
+      line-height: 1.5;
+      color: var(--muted);
     }
 
-    .calc-hero-label {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
+    /* =========================================================================
+       RIGHT TELEMETRY RAIL (DUAL SEGMENTED METERS + INVERTED FORECAST + LEDGER)
+       ========================================================================= */
+    .dv-bento-side {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      min-width: 0;
     }
 
-    .calc-hero-value {
-      font-size: clamp(28px, 3.4vw, 36px);
+    .dv-meter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .dv-meter-card {
+      padding: 16px;
+      border-radius: var(--radius-card);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--ring-card), var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .dv-meter-card--lime {
+      background: var(--lime);
+      color: var(--on-lime);
+      box-shadow: inset 0 0 0 1px rgba(20, 21, 19, 0.08), var(--shadow-card);
+    }
+
+    .dv-meter-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dv-meter-title {
+      margin: 0;
+      font-size: var(--fs-sm);
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
+      color: inherit;
+    }
+
+    .dv-meter-pct {
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: var(--fs-2xs);
+      font-weight: 700;
+      background: var(--card-2);
       color: var(--ink);
     }
 
-    .calc-hero-sub {
-      margin-top: 6px;
-      font-size: 13px;
-      color: var(--ink-muted);
+    .dv-meter-card--lime .dv-meter-pct {
+      background: var(--on-lime);
+      color: var(--lime);
     }
 
+    .dv-meter-val {
+      font-size: var(--fs-4xl);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+    }
+
+    .dv-meter-sub {
+      display: block;
+      margin-top: 3px;
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dv-meter-card--lime .dv-meter-sub {
+      color: rgba(20, 21, 19, 0.78);
+    }
+
+    /* 10-Slot Segmented Vertical Capsule Meter */
+    .dv-battery {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 4px;
+      height: 44px;
+      align-items: stretch;
+    }
+
+    .dv-battery-slot {
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--line-2);
+      background: transparent;
+      transition: background-color var(--dur-pill) var(--ease-out), border-color var(--dur-pill) var(--ease-out);
+    }
+
+    .dv-battery-slot.is-filled {
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .dv-meter-card--lime .dv-battery-slot {
+      border-color: rgba(20, 21, 19, 0.28);
+    }
+
+    .dv-meter-card--lime .dv-battery-slot.is-filled {
+      background: var(--on-lime);
+      border-color: var(--on-lime);
+    }
+
+    /* Inverted Obsidian Forecast Card internals */
+    .dv-forecast-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--lime);
+      margin-bottom: 10px;
+    }
+
+    .dv-forecast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+
+    .dv-forecast-title {
+      margin: 0 0 6px;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: rgba(238, 241, 232, 0.78);
+    }
+
+    .calc-hero-value {
+      font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--lime);
+      margin-bottom: 6px;
+    }
+
+    .calc-hero-value.is-negative {
+      color: #f0b35a;
+    }
+
+    .calc-hero-sub {
+      font-size: var(--fs-sm);
+      line-height: 1.45;
+      color: rgba(238, 241, 232, 0.84);
+      margin-bottom: 14px;
+    }
+
+    .dv-forecast-bar-track {
+      height: 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .dv-forecast-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      transition: width var(--dur-chart) var(--ease-out);
+    }
+
+    .calc-warning-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 13px;
+      border-radius: var(--radius-control);
+      background: #3b2a0c;
+      color: #ffd68f;
+      border: 1px solid rgba(240, 179, 90, 0.4);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .calc-warning-box.visible {
+      display: block;
+    }
+
+    .dv-forecast-tier-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      border-radius: var(--radius-tile);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .dv-forecast-tier-meta {
+      font-size: var(--fs-xs);
+      color: rgba(238, 241, 232, 0.78);
+      margin-top: 3px;
+      display: block;
+    }
+
+    .dv-forecast-tier-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .dv-forecast-tier-price {
+      display: block;
+      margin-top: 4px;
+      font-size: var(--fs-2xs);
+      font-weight: 600;
+      color: rgba(238, 241, 232, 0.78);
+    }
+
+    .dv-forecast-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dv-forecast-actions .btn-paper {
+      flex: 1 1 190px;
+    }
+
+    /* Compact Line-Item Ledger Card */
     .calc-ledger {
-      margin: 0;
+      margin: 10px 0 0;
       padding: 0;
       list-style: none;
-      border-top: 1px solid var(--hairline);
     }
 
     .calc-ledger li {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 16px;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--hairline);
-      font-size: 14px;
+      gap: 12px;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+      font-size: var(--fs-sm);
+    }
+
+    .calc-ledger strong {
+      color: var(--ink);
     }
 
     .calc-ledger .item-meta {
       display: block;
-      font-size: 12px;
-      color: var(--ink-muted);
+      font-size: var(--fs-xs);
+      color: var(--muted);
       margin-top: 2px;
     }
 
@@ -598,89 +2042,39 @@
       text-align: right;
     }
 
-    .calc-ledger .item-usdc {
-      display: block;
-      font-size: 11px;
-      font-weight: 500;
-      color: var(--ink-muted);
+    /* =========================================================================
+       DRY-RUN WRITE-CONFLICT SIMULATOR
+       ========================================================================= */
+    .dv-sim-card {
+      padding: 0;
+      overflow: hidden;
     }
 
-    .calc-note {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin: 0;
-      padding-top: 6px;
-    }
-
-    .calc-warning-box {
-      padding: 12px 14px;
-      background: var(--warn-bg);
-      color: var(--warn-ink);
-      border-radius: var(--radius-sm);
-      font-size: 13px;
-      font-weight: 500;
-      display: none;
-    }
-
-    .calc-warning-box.visible {
-      display: block;
-    }
-
-    /* Semantic Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 1.35;
-      border-radius: var(--radius-sm);
-      white-space: nowrap;
-    }
-
-    .badge-allow {
-      background: var(--allow-bg);
-      color: var(--allow-ink);
-    }
-
-    .badge-block {
-      background: var(--block-bg);
-      color: var(--block-ink);
-    }
-
-    .badge-warn {
-      background: var(--warn-bg);
-      color: var(--warn-ink);
-    }
-
-    .badge-info {
-      background: var(--cobalt-tint);
-      color: var(--cobalt);
-    }
-
-    /* Simulator Section */
     .policy-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--hairline);
-      font-size: 13px;
-      color: var(--ink-muted);
+      gap: 6px 10px;
+      padding: 13px 22px;
+      background: var(--card-2);
+      border-bottom: 1px solid var(--line);
+      font-size: var(--fs-sm);
+      color: var(--muted);
     }
 
     .policy-step {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
       color: var(--ink);
-      font-weight: 600;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      box-shadow: var(--ring-card);
     }
 
     .sim-controls {
-      padding: 16px 20px;
-      background: var(--canvas);
-      border-bottom: 1px solid var(--hairline);
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -688,32 +2082,48 @@
       gap: 12px;
     }
 
+    .sim-controls .chip {
+      background: var(--card-2);
+      color: var(--ink);
+      box-shadow: var(--ring-card);
+    }
+
+    .sim-controls .chip:hover {
+      background: var(--solid-2);
+    }
+
+    .sim-controls .chip[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: none;
+    }
+
     .sim-status-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      border-bottom: 1px solid var(--hairline);
-      background: var(--surface);
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
     }
 
     .sim-stat {
-      padding: 14px 20px;
-      border-right: 1px solid var(--hairline);
-    }
-
-    .sim-stat:last-child {
-      border-right: 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-tile);
+      background: var(--card-2);
+      box-shadow: var(--ring-card);
     }
 
     .sim-stat-label {
       display: block;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
 
     .sim-stat-val {
-      font-size: 14px;
-      font-weight: 600;
+      font-size: var(--fs-body);
+      font-weight: 700;
       color: var(--ink);
     }
 
@@ -725,23 +2135,23 @@
     .diff-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+      font-size: var(--fs-body);
     }
 
     .diff-table th {
       text-align: left;
-      padding: 11px 16px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-muted);
-      background: var(--canvas);
-      border-bottom: 1px solid var(--hairline);
+      padding: 12px 18px;
+      font-size: var(--fs-xs);
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
       white-space: nowrap;
     }
 
     .diff-table td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--hairline);
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--line);
       vertical-align: top;
       color: var(--ink);
     }
@@ -752,21 +2162,22 @@
 
     .cell-sub {
       display: block;
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-top: 2px;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      margin-top: 3px;
     }
 
     .batch-summary-bar {
       display: none;
-      padding: 14px 20px;
-      background: var(--cobalt-tint);
-      border-top: 1px solid var(--hairline);
-      font-size: 14px;
+      padding: 14px 22px;
+      background: var(--good-soft);
+      border-top: 1px solid var(--line);
+      font-size: var(--fs-sm);
+      font-weight: 600;
       color: var(--ink);
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px 18px;
     }
 
     .batch-summary-bar.visible {
@@ -778,18 +2189,18 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 20px;
-      background: var(--canvas);
-      border-top: 1px solid var(--hairline);
+      gap: 10px;
+      padding: 14px 22px;
+      background: var(--card-2);
+      border-top: 1px solid var(--line);
     }
 
     .json-drawer {
       display: none;
-      padding: 16px 20px;
-      background: #0F172A;
-      color: #E2E8F0;
-      border-top: 1px solid var(--hairline);
+      padding: 18px 22px;
+      background: var(--night);
+      color: var(--on-night);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
       overflow-x: auto;
     }
 
@@ -805,28 +2216,30 @@
       white-space: pre;
     }
 
-    /* Rulepack Manifest Table */
+    /* =========================================================================
+       RULEPACK MANIFEST BENTO
+       ========================================================================= */
     .manifest-list {
-      border-top: 1px solid var(--hairline);
-      background: var(--surface);
-      border-left: 1px solid var(--hairline);
-      border-right: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
+      padding: 0;
       overflow: hidden;
     }
 
     .manifest-row {
       display: grid;
-      grid-template-columns: minmax(0, 290px) minmax(0, 1fr) auto;
-      gap: 20px;
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--hairline);
+      grid-template-columns: minmax(0, 300px) minmax(0, 1fr) auto;
+      gap: 18px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
       align-items: start;
+    }
+
+    .manifest-row:last-child {
+      border-bottom: 0;
     }
 
     .manifest-file {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--ink);
       word-break: break-word;
@@ -835,40 +2248,34 @@
     .manifest-kind {
       display: block;
       font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      margin-top: 3px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     .manifest-desc {
       margin: 0;
-      font-size: 14px;
-      color: var(--ink-muted);
+      font-size: var(--fs-body);
+      line-height: 1.55;
+      color: var(--muted);
     }
 
-    /* Pricing Grid */
+    /* =========================================================================
+       PRICING BENTO GRID
+       ========================================================================= */
     .pricing-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
+      gap: var(--gap);
       align-items: stretch;
     }
 
     .plan-col {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
-    }
-
-    .plan-col.featured {
-      border-color: var(--cobalt);
-      border-top-width: 3px;
+      gap: 22px;
     }
 
     .plan-head-row {
@@ -876,35 +2283,60 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .plan-head-row h3 {
+      margin: 0;
+      font-size: var(--fs-xl);
+      font-weight: 700;
+    }
+
+    .dv-forecast-card .plan-head-row h3 {
+      color: var(--on-night);
     }
 
     .plan-price-row {
       display: flex;
       align-items: baseline;
       gap: 6px;
-      margin: 10px 0 4px;
+      margin: 8px 0 6px;
     }
 
     .plan-price {
-      font-size: 34px;
+      font-size: 36px;
       font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
       color: var(--ink);
     }
 
+    .dv-forecast-card .plan-price {
+      color: var(--lime);
+    }
+
     .plan-period {
-      font-size: 14px;
-      color: var(--ink-muted);
+      font-size: var(--fs-body);
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .dv-forecast-card .plan-period {
+      color: rgba(238, 241, 232, 0.74);
     }
 
     .plan-scope {
-      font-size: 13px;
-      color: var(--ink-muted);
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--muted);
       margin: 0 0 18px;
       padding-bottom: 16px;
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .dv-forecast-card .plan-scope {
+      color: rgba(238, 241, 232, 0.8);
+      border-bottom-color: rgba(255, 255, 255, 0.12);
     }
 
     .plan-features {
@@ -914,126 +2346,163 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 14px;
+      font-size: var(--fs-body);
       color: var(--ink);
+    }
+
+    .dv-forecast-card .plan-features {
+      color: var(--on-night);
     }
 
     .plan-features li {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 9px;
     }
 
     .check-mark {
-      color: var(--allow-ink);
+      color: var(--good);
       font-weight: 700;
       flex-shrink: 0;
-      line-height: 1.5;
+      line-height: 1.45;
+    }
+
+    .dv-forecast-card .check-mark {
+      color: var(--lime);
     }
 
     .guarantee-strip {
-      margin-top: 24px;
+      margin-top: var(--gap);
       padding: 16px 20px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      font-size: 14px;
-      color: var(--ink-muted);
+      font-size: var(--fs-body);
+      color: var(--muted);
     }
 
     .guarantee-strip strong {
       color: var(--ink);
     }
 
-    /* Read-Only X-Ray Section */
+    /* =========================================================================
+       READ-ONLY X-RAY SECTION
+       ========================================================================= */
     .xray-modes {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-      margin-bottom: 28px;
-    }
-
-    .xray-panel {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
-      padding: 20px;
-      min-width: 0;
+      gap: var(--gap);
+      margin-bottom: var(--gap);
     }
 
     .xray-panel p {
       margin: 0 0 12px;
-      font-size: 14px;
-      color: var(--ink-muted);
+      font-size: var(--fs-body);
+      color: var(--muted);
+    }
+
+    .xray-steps {
+      margin: 0;
+      padding-left: 20px;
+      font-size: var(--fs-body);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .xray-steps strong {
+      color: var(--ink);
     }
 
     .code-snippet-wrap {
-      background: #0F172A;
-      color: #E2E8F0;
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
+      background: var(--night);
+      color: var(--on-night);
+      border-radius: var(--radius-tile);
+      padding: 14px 16px;
       overflow-x: auto;
       max-width: 100%;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .code-snippet-wrap pre {
       margin: 0;
       font-family: var(--font-mono);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
+    }
+
+    .checklist-card {
+      padding: 20px 22px;
+    }
+
+    .checklist-card h3 {
+      margin-bottom: 14px;
     }
 
     .checklist-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      border-top: 1px solid var(--hairline);
-      border-left: 1px solid var(--hairline);
-      background: var(--surface);
+      gap: 10px;
     }
 
     .check-item {
       padding: 14px 16px;
-      border-right: 1px solid var(--hairline);
-      border-bottom: 1px solid var(--hairline);
+      border-radius: var(--radius-tile);
+      background: var(--card-2);
+      box-shadow: var(--ring-card);
       display: flex;
       gap: 12px;
-      align-items: baseline;
+      align-items: flex-start;
     }
 
     .check-id {
-      font-size: 12px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--card);
+      color: var(--lime-text);
+      font-size: var(--fs-2xs);
       font-weight: 700;
-      color: var(--cobalt);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      box-shadow: var(--ring-card);
     }
 
     .check-body strong {
       display: block;
-      font-size: 14px;
+      font-size: var(--fs-body);
       color: var(--ink);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .check-body span {
-      font-size: 13px;
-      color: var(--ink-muted);
+      display: block;
+      font-size: var(--fs-sm);
+      line-height: 1.45;
+      color: var(--muted);
     }
 
-    /* FAQ */
-    .faq-list {
-      border-top: 1px solid var(--hairline);
+    /* =========================================================================
+       FAQ & FOOTER
+       ========================================================================= */
+    .faq-card {
+      padding: 6px 22px;
     }
 
     .faq-item {
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .faq-item:last-child {
+      border-bottom: 0;
     }
 
     .faq-item summary {
       list-style: none;
-      padding: 18px 0;
-      font-size: 16px;
-      font-weight: 600;
+      padding: 16px 0;
+      font-size: 15.5px;
+      font-weight: 700;
       color: var(--ink);
       cursor: pointer;
       display: flex;
@@ -1048,34 +2517,42 @@
 
     .faq-item summary::after {
       content: "+";
-      font-size: 20px;
-      font-weight: 400;
-      color: var(--ink-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--card-2);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
     }
 
     .faq-item[open] summary::after {
       content: "−";
-      color: var(--cobalt);
+      background: var(--lime);
+      color: var(--on-lime);
     }
 
     .faq-body {
       padding: 0 0 18px;
-      font-size: 15px;
-      color: var(--ink-muted);
-      max-width: 72ch;
+      font-size: var(--fs-body);
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 74ch;
     }
 
     .faq-body p {
       margin: 0;
     }
 
-    /* Footer */
     .site-footer {
-      background: var(--surface);
-      padding-block: 40px;
-      font-size: 13px;
-      color: var(--ink-muted);
+      margin-top: 24px;
+      font-size: var(--fs-sm);
+      color: var(--muted);
     }
 
     .footer-top {
@@ -1083,21 +2560,28 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--hairline);
-      margin-bottom: 20px;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+
+    .footer-brand strong {
+      color: var(--ink);
+      font-weight: 700;
     }
 
     .footer-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 20px;
+      gap: 10px 18px;
     }
 
     .footer-links a {
-      color: var(--ink-muted);
-      font-weight: 500;
+      color: var(--ink-2);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
     }
 
     .footer-links a:hover {
@@ -1106,16 +2590,19 @@
 
     .footer-legal {
       margin: 0;
-      max-width: 84ch;
-      line-height: 1.65;
+      max-width: 90ch;
+      line-height: 1.6;
     }
 
-    /* Checkout Fallback Modal */
+    /* =========================================================================
+       POLAR CHECKOUT FALLBACK MODAL
+       ========================================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: rgba(15, 23, 42, 0.55);
+      z-index: 120;
+      background: rgba(14, 16, 13, 0.62);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -1128,12 +2615,12 @@
 
     .modal-dialog {
       width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-md);
+      max-width: 540px;
+      background: var(--card);
+      color: var(--ink);
+      border-radius: var(--radius-card);
       padding: 24px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      box-shadow: var(--ring-card), var(--shadow-lg);
     }
 
     .modal-head {
@@ -1141,44 +2628,73 @@
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 {
+      margin: 8px 0 0;
+      font-size: var(--fs-2xl);
     }
 
     .modal-close {
-      background: transparent;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
+      background: var(--card-2);
+      border: 0;
+      border-radius: 50%;
       color: var(--ink);
-      width: 34px;
-      height: 34px;
-      font-size: 18px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      font-size: 20px;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: background-color var(--dur-fast) var(--ease-out);
     }
 
     .modal-close:hover {
-      background: var(--surface-subtle);
+      background: var(--solid-2);
+    }
+
+    .modal-intro {
+      margin: 0;
+      font-size: var(--fs-body);
+      color: var(--muted);
     }
 
     .modal-meta {
-      padding: 14px 16px;
-      background: var(--canvas);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-sm);
-      margin: 14px 0;
-      font-size: 14px;
+      padding: 16px;
+      background: var(--card-2);
+      border-radius: var(--radius-tile);
+      box-shadow: var(--ring-card);
+      margin: 16px 0;
+      font-size: var(--fs-body);
     }
 
     .modal-meta p {
-      margin: 0 0 6px;
+      margin: 0 0 8px;
     }
 
     .modal-meta p:last-child {
       margin-bottom: 0;
+    }
+
+    .modal-status-notice {
+      background: var(--warn-soft);
+      color: var(--warn);
+      padding: 11px 13px;
+      border-radius: var(--radius-control);
+      margin-top: 10px;
+      font-weight: 600;
+      font-size: var(--fs-sm);
+    }
+
+    .modal-status-notice code.mono {
+      background: var(--card);
+      color: var(--warn);
     }
 
     .modal-actions {
@@ -1188,78 +2704,133 @@
       margin-top: 18px;
     }
 
-    /* Responsive Breakpoints */
-    @media (max-width: 960px) {
-      .ledger-strip {
+    /* =========================================================================
+       FLOATING BOTTOM PILL DOCK (Mobile <= 760px)
+       ========================================================================= */
+    .dv-mobile-dock {
+      display: none;
+    }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1160px) {
+      .dv-center-pill {
+        display: none;
+      }
+      .dv-bento-calc {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .dv-kpi-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .ledger-cell:nth-child(2) {
-        border-right: 0;
-      }
-      .ledger-cell:nth-child(1),
-      .ledger-cell:nth-child(2) {
-        border-bottom: 1px solid var(--hairline);
-      }
-      .calc-grid,
-      .pricing-grid,
-      .xray-modes {
+      .problem-list,
+      .pricing-grid {
         grid-template-columns: minmax(0, 1fr);
-      }
-      .calc-inputs {
-        border-right: 0;
-        border-bottom: 1px solid var(--hairline);
-      }
-      .manifest-row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
       }
     }
 
-    @media (max-width: 720px) {
-      .container {
-        padding-inline: 16px;
+    @media (max-width: 960px) {
+      .xray-modes,
+      .checklist-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
-      section {
-        padding-block: 44px;
+      .manifest-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
       }
-      .hero {
-        padding-top: 36px;
-        padding-bottom: 36px;
+      .dv-calc-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .site-nav {
+      .dv-mini-kpi--lead {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 760px) {
+      :root {
+        --gap: 12px;
+        --card-pad: 16px;
+      }
+
+      .dv-rail {
         display: none;
       }
-      .problem-row {
-        grid-template-columns: 1fr;
+
+      .dv-workspace {
+        padding: calc(10px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          calc(112px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      }
+
+      .dv-topbar {
+        top: 8px;
+        margin-bottom: 18px;
+      }
+
+      .dv-ws-badge {
+        display: none;
+      }
+
+      .dv-ws-mobile-mark {
+        display: inline-flex;
+      }
+
+      .dv-ws-sub {
+        display: none;
+      }
+
+      .dv-topbar-cta {
+        display: none;
+      }
+
+      .dv-kpi-strip,
+      .calc-inputs-grid,
+      .sim-status-strip {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .dv-meter-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .dv-chart-plot {
+        grid-template-columns: 42px minmax(0, 1fr);
         gap: 6px;
       }
-      .sim-status-strip {
-        grid-template-columns: 1fr;
+
+      .dv-chart-stage {
+        gap: 4px;
+        height: 196px;
       }
-      .sim-stat {
-        border-right: 0;
-        border-bottom: 1px solid var(--hairline);
+
+      .dv-cap-track {
+        max-width: 18px;
       }
-      .sim-stat:last-child {
-        border-bottom: 0;
+
+      .dv-cap-xlabel {
+        font-size: var(--fs-2xs);
+        padding: 2px 5px;
       }
-      .checklist-grid {
-        grid-template-columns: 1fr;
+
+      .chip,
+      .btn,
+      .btn-sm,
+      .num-input,
+      .range-input,
+      .faq-item summary,
+      .footer-links a {
+        min-height: 44px;
       }
-      .ledger-strip {
-        grid-template-columns: 1fr;
+
+      .hero-actions .btn {
+        width: 100%;
       }
-      .ledger-cell {
-        border-right: 0;
-        border-bottom: 1px solid var(--hairline);
-      }
-      .ledger-cell:last-child {
-        border-bottom: 0;
-      }
-      /* Stack diff table cleanly on narrow viewports to avoid cramped columns */
+
+      /* Mobile stacked diff table */
       .diff-table thead {
         display: none;
       }
+
       .diff-table,
       .diff-table tbody,
       .diff-table tr,
@@ -1267,57 +2838,181 @@
         display: block;
         width: 100%;
       }
+
       .diff-table tr {
         padding: 14px 16px;
-        border-bottom: 1px solid var(--hairline);
+        border-bottom: 1px solid var(--line);
       }
+
       .diff-table tr:last-child {
         border-bottom: 0;
       }
+
       .diff-table td {
-        padding: 4px 0;
+        padding: 5px 0;
         border-bottom: 0;
       }
+
       .diff-table td::before {
         content: attr(data-label);
         display: block;
-        font-size: 11px;
-        font-weight: 600;
-        color: var(--ink-muted);
+        font-size: var(--fs-2xs);
+        font-weight: 700;
+        color: var(--muted);
         margin-bottom: 2px;
       }
-      .hero-actions .btn {
-        width: 100%;
+
+      /* Floating Centered Obsidian Pill Dock */
+      .dv-mobile-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        width: fit-content;
+        max-width: calc(100vw - 20px);
+        margin: 0 auto;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border-radius: var(--radius-pill);
+        background: var(--rail);
+        color: var(--on-rail);
+        box-shadow: var(--shadow-dock);
+        z-index: 50;
+      }
+
+      .dv-dock-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 60px;
+        min-height: 50px;
+        padding: 6px 10px;
+        border-radius: var(--radius-pill);
+        color: rgba(238, 241, 232, 0.8);
+        font-size: var(--fs-2xs);
+        font-weight: 700;
+        line-height: 1.1;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      }
+
+      .dv-dock-link svg {
+        width: 19px;
+        height: 19px;
+      }
+
+      .dv-dock-link:hover {
+        color: var(--on-rail);
+        text-decoration: none;
+      }
+
+      .dv-dock-link.is-active {
+        background: var(--lime);
+        color: var(--on-lime);
       }
     }
 
-    /* Coarse Pointer Touch Targets >= 44x44px */
+    /* =========================================================================
+       COARSE POINTER TOUCH TARGET FLOOR >= 44x44px (FIX-06)
+       ========================================================================= */
     @media (pointer: coarse) {
+      button,
       .btn,
+      .btn-sm,
       .chip,
+      .dv-icon-btn,
+      .dv-rail-toggle,
       .modal-close,
       .num-input,
+      .range-input,
       .faq-item summary,
-      .footer-links a {
+      .footer-links a,
+      .dv-dock-link {
         min-height: 44px;
       }
-      .modal-close {
+
+      .dv-icon-btn,
+      .dv-rail-toggle,
+      .modal-close,
+      .dv-dock-link {
         min-width: 44px;
-      }
-      .range-input {
-        min-height: 44px;
       }
     }
 
-    /* Reduced Motion */
+    /* =========================================================================
+       UNIFIED REDUCED-MOTION & CALM-MODE PARITY (FIX-04)
+       ========================================================================= */
     @media (prefers-reduced-motion: reduce) {
-      html {
-        scroll-behavior: auto;
-      }
-      *, *::before, *::after {
+      *,
+      *::before,
+      *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .dv-live-dot::after {
+        animation: none !important;
+        opacity: 0.22;
+      }
+    }
+
+    [data-motion="calm"],
+    [data-motion="calm"] *,
+    [data-motion="calm"] *::before,
+    [data-motion="calm"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    [data-motion="calm"] .dv-live-dot::after {
+      animation: none !important;
+      opacity: 0.22;
+    }
+
+    /* =========================================================================
+       HIGH-CONTRAST & FORCED-COLORS FALLBACKS
+       ========================================================================= */
+    @media (prefers-contrast: more) {
+      :root {
+        --line: #141c1055;
+        --line-2: #141c1099;
+      }
+
+      .dark,
+      [data-theme="dark"] {
+        --line: #ffffff55;
+        --line-2: #ffffff99;
+      }
+
+      .dv-card,
+      .dv-card-recessed,
+      .dv-forecast-card,
+      .dv-rail {
+        border: 1px solid var(--line-2);
+      }
+    }
+
+    @media (forced-colors: active) {
+      .dv-card,
+      .dv-card-recessed,
+      .dv-forecast-card,
+      .dv-rail,
+      .dv-mobile-dock {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+      }
+
+      .dv-forecast-card::before {
+        display: none;
       }
     }
   </style>
@@ -1325,126 +3020,347 @@
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="WriteGuard for CRM home">
-        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="6" fill="#1D4ED8"></rect>
-          <path d="M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path>
-          <path d="M12.5 16.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+  <!-- Floating Obsidian Capsule Rail (Desktop >= 761px) -->
+  <aside class="dv-rail dv-dark-surface" id="dv-rail" aria-label="Workspace navigation">
+    <a class="dv-rail-brand" href="#top" aria-label="WriteGuard for CRM home">
+      <span class="dv-brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3.5l7 2.8v5.5c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V6.3l7-2.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="M9 12.2l2.1 2.1 4.1-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
-        <span>WriteGuard for CRM</span>
+      </span>
+      <span class="dv-rail-brand-text">
+        <span class="dv-rail-brand-name">WriteGuard</span>
+        <span class="dv-rail-brand-sub">CRM Firewall v1.0</span>
+      </span>
+    </a>
+
+    <nav class="dv-rail-nav" aria-label="Primary sections">
+      <a class="dv-rail-link is-active" href="#top" data-rail-target="top" title="Overview">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M9.5 20.5v-6h5v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="dv-rail-label">Overview</span>
       </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="demo.html">2-Min Demo</a>
-        <a href="#calculator">Credit Calculator</a>
-        <a href="#simulator">Diff Simulator</a>
-        <a href="#rulepack">Rulepack v1.0</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#xray">Read-Only X-Ray</a>
-      </nav>
+      <a class="dv-rail-link" href="#calculator" data-rail-target="calculator" title="Credit Meter">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 19V11M10 19V6M15 19v-8M20 19V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+        </svg>
+        <span class="dv-rail-label">Credit Meter</span>
+      </a>
 
-      <a class="btn btn-primary btn-sm" href="#pricing">Get Rulepack v1.0</a>
+      <a class="dv-rail-link" href="#simulator" data-rail-target="simulator" title="Firewall">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5l7 2.8v5.5c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V6.3l7-2.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M9.5 12h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+        <span class="dv-rail-label">Firewall</span>
+      </a>
+
+      <a class="dv-rail-link" href="#rulepack" data-rail-target="rulepack" title="Rulepack">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3.5l8 4.2-8 4.2-8-4.2 8-4.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+          <path d="M4 12l8 4.2 8-4.2M4 16.3l8 4.2 8-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="dv-rail-label">Rulepack</span>
+      </a>
+
+      <a class="dv-rail-link" href="#pricing" data-rail-target="pricing" title="Pricing">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="6" width="17" height="12" rx="2.5" stroke="currentColor" stroke-width="1.8"></rect>
+          <path d="M3.5 10.5h17" stroke="currentColor" stroke-width="1.8"></path>
+        </svg>
+        <span class="dv-rail-label">Pricing</span>
+      </a>
+
+      <a class="dv-rail-link" href="#xray" data-rail-target="xray" title="X-Ray">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M16 16l4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+        </svg>
+        <span class="dv-rail-label">X-Ray</span>
+      </a>
+
+      <a class="dv-rail-link" href="demo.html" title="2-Min Demo">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"></circle>
+          <path d="M10.2 8.8l5.2 3.2-5.2 3.2V8.8z" fill="currentColor"></path>
+        </svg>
+        <span class="dv-rail-label">2-Min Demo</span>
+        <span class="dv-rail-pill-badge">2m</span>
+        <span class="dv-rail-dot" aria-hidden="true"></span>
+      </a>
+    </nav>
+
+    <div class="dv-rail-foot">
+      <button type="button" class="dv-rail-toggle" id="btn-rail-toggle" aria-expanded="false" aria-label="Expand navigation rail" title="Expand navigation rail">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3.5" y="4.5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.8"></rect>
+          <path d="M9.5 4.5v15M13.5 9.5l2.5 2.5-2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+        <span class="dv-rail-label">Collapse rail</span>
+      </button>
+
+      <div class="dv-rail-ver">
+        <span class="dv-rail-monogram" aria-hidden="true">WG</span>
+        <span class="dv-rail-ver-text">
+          <span class="dv-rail-ver-title">Rulepack v1.0</span>
+          <span class="dv-rail-ver-sub">Deterministic</span>
+        </span>
+      </div>
     </div>
-  </header>
+  </aside>
 
-  <main id="main">
-    <!-- Hero -->
-    <section class="hero" id="top">
-      <div class="container">
-        <p class="context-line">Built for HubSpot, Clay, n8n, and MCP write governance</p>
-        <h1>Stop automated enrichments from overwriting rep-verified CRM data — without shadow-property credit bleed.</h1>
-        <p class="lead">
-          Deterministic pre-write source precedence, monotonic lifecycle locks, and a 2-node fail-closed circuit breaker. Instant-download Founding Rulepack v1.0 + Software License built for RevOps engineers and multi-portal agencies.
-        </p>
+  <!-- Main Workspace Canvas -->
+  <div class="dv-workspace">
+    <!-- Floating Pill Header Chrome -->
+    <header class="dv-topbar">
+      <a class="dv-ws-pill" href="#top" aria-label="WriteGuard for CRM workspace header">
+        <span class="dv-ws-badge" aria-hidden="true">WG</span>
+        <span class="dv-ws-mobile-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3.5l7 2.8v5.5c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V6.3l7-2.8z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M9 12.2l2.1 2.1 4.1-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <span class="dv-ws-meta">
+          <span class="dv-ws-title">WriteGuard for CRM</span>
+          <span class="dv-ws-sub">
+            <span class="dv-live-dot" aria-hidden="true"></span>
+            <span>Pre-Write Firewall v1.0</span>
+          </span>
+        </span>
+      </a>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#pricing">Get Founding Rulepack v1.0</a>
-          <a class="btn btn-secondary" href="demo.html">Watch 2-min walkthrough</a>
-          <a class="btn btn-secondary" href="#simulator">Test write-conflict simulator</a>
-        </div>
-
-        <div class="ledger-strip" aria-label="Key product invariants">
-          <div class="ledger-cell">
-            <span class="ledger-label">Precedence hierarchy</span>
-            <span class="ledger-val">Human rep &gt; Billing &gt; Clay &gt; MCP</span>
-          </div>
-          <div class="ledger-cell">
-            <span class="ledger-label">Avoided staging meter</span>
-            <span class="ledger-val tabular">$0.03 / HubSpot workflow action</span>
-          </div>
-          <div class="ledger-cell">
-            <span class="ledger-label">Runtime LLM token burn</span>
-            <span class="ledger-val tabular">$0 (100% deterministic rules)</span>
-          </div>
-          <div class="ledger-cell">
-            <span class="ledger-label">Fulfillment on checkout</span>
-            <span class="ledger-val">Instant .zip + Polar License Key</span>
-          </div>
-        </div>
+      <div class="dv-center-pill" aria-label="Runtime safeguards">
+        <span><strong>Dry-Run Default</strong> · 0 live writes</span>
+        <span class="dv-center-sep" aria-hidden="true"></span>
+        <span>Pure BigInt USDc math</span>
+        <span class="dv-center-sep" aria-hidden="true"></span>
+        <span>Polar MoR instant .zip</span>
       </div>
-    </section>
 
-    <!-- Problem Ledger -->
-    <section aria-labelledby="problem-heading">
-      <div class="container">
-        <p class="section-index">01 / Measured platform economics</p>
-        <h2 id="problem-heading">Why HubSpot + Clay stacks either corrupt rep data or bleed workflow credits</h2>
-        <p class="section-intro">
-          Teams paying <span class="tabular">$495/mo</span> for Clay Growth CRM auto-sync face an architectural gap: neither native integrations nor HubSpot remote MCP enforce pre-write source precedence or bulk velocity caps.
-        </p>
+      <div class="dv-topbar-actions">
+        <button type="button" class="dv-icon-btn" id="btn-motion-toggle" aria-pressed="false" aria-label="Toggle calm motion mode" title="Toggle calm motion mode">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 12c2.2-3 4.8-3 7 0s4.8 3 7 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+            <path d="M4 17c2.2-3 4.8-3 7 0s4.8 3 7 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" opacity="0.55"></path>
+          </svg>
+        </button>
 
-        <div class="problem-list">
-          <div class="problem-row">
-            <span class="problem-num tabular">01</span>
-            <h3 class="problem-title">Direct writes clobber human edits</h3>
-            <p class="problem-desc">
-              Clay, n8n, and AI agents silently overwrite rep-verified phone numbers, job titles, and lifecycle stages. Native HubSpot CRM restore runs post-hoc for <span class="tabular">14</span> days only — after sequences and deal routing have already fired.
-            </p>
-          </div>
+        <button type="button" class="dv-icon-btn" id="btn-theme-toggle" aria-label="Switch color theme" title="Switch color theme">
+          <svg id="icon-theme-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <svg id="icon-theme-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.9"></circle>
+            <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+          </svg>
+        </button>
 
-          <div class="problem-row">
-            <span class="problem-num tabular">02</span>
-            <h3 class="problem-title">Shadow staging burns metered credits</h3>
-            <p class="problem-desc">
-              Pushing payloads into <code class="mono">clay_staging_*</code> shadow columns and copying via HubSpot workflows triggers <span class="tabular">3</span> credits (<span class="tabular">$0.03</span>) per action on the first <span class="tabular">10,000</span> monthly actions — <span class="tabular">$270/mo</span> on <span class="tabular">3,000</span> synced contacts per portal, or forces a <span class="tabular">$720–$800/mo</span> Data Hub Pro upgrade.
-            </p>
-          </div>
-
-          <div class="problem-row">
-            <span class="problem-num tabular">03</span>
-            <h3 class="problem-title">Post-write batch cleaners arrive too late</h3>
-            <p class="problem-desc">
-              Scheduled batch hygiene tools (<span class="tabular">$25–$800/mo</span>) deduplicate records after the database has already been mutated, with no pre-write proxy, sentinel blocker, or fail-closed pre-email gate for incoming API payloads.
-            </p>
-          </div>
-        </div>
+        <a class="btn btn-primary dv-topbar-cta" href="#pricing">Get Rulepack v1.0</a>
       </div>
-    </section>
+    </header>
 
-    <!-- Interactive Workbench 1: Shadow-Staging Credit-Bleed Calculator -->
-    <section id="calculator" aria-labelledby="calc-heading">
-      <div class="container">
-        <p class="section-index">02 / Shadow-Staging Credit-Bleed Calculator</p>
-        <h2 id="calc-heading">Calculate exact monthly HubSpot staging bleed and Clay duplicate waste</h2>
-        <p class="section-intro">
-          Models HubSpot's published Flexible Seats-and-Credits workflow action tiers and Clay Growth re-enrichment rates using exact integer cent arithmetic in your browser.
-        </p>
-
-        <div class="workbench">
-          <div class="workbench-bar">
-            <span class="workbench-bar-title">Quick scenarios</span>
-            <div class="preset-group" role="group" aria-label="Calculator scenario presets">
-              <button type="button" class="chip" data-calc-preset="agency10" aria-pressed="true">Agency (10 portals)</button>
-              <button type="button" class="chip" data-calc-preset="single" aria-pressed="false">Single portal (3k rows)</button>
-              <button type="button" class="chip" data-calc-preset="midmarket" aria-pressed="false">Mid-market (10k rows)</button>
-              <button type="button" class="chip" data-calc-preset="scale30" aria-pressed="false">Large agency (30 portals)</button>
+    <main id="main">
+      <!-- Editorial Inline-Pill Hero -->
+      <section class="dv-hero" id="top">
+        <div class="dv-hero-top">
+          <div class="dv-hero-copy">
+            <p class="context-line">Built for HubSpot, Clay, n8n, and MCP write governance</p>
+            <h1>
+              Stop
+              <span class="dv-hero-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3.5l7 2.8v5.5c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V6.3l7-2.8z" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"></path>
+                  <path d="M9 12.2l2.1 2.1 4.1-4.2" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"></path>
+                </svg>
+              </span>
+              automated enrichments from overwriting rep-verified
+              <span class="dv-stack-pills" aria-hidden="true">
+                <span class="dv-stack-dot dv-stack-dot--1">HS</span>
+                <span class="dv-stack-dot dv-stack-dot--2">CL</span>
+                <span class="dv-stack-dot dv-stack-dot--3">n8</span>
+              </span>
+              CRM data &mdash; without shadow-property credit bleed.
+            </h1>
+            <p class="lead">
+              Deterministic pre-write source precedence, monotonic lifecycle locks, and a 2-node fail-closed circuit breaker. Instant-download Founding Rulepack v1.0 + Software License built for RevOps engineers and multi-portal agencies.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="#pricing">Get Founding Rulepack v1.0</a>
+              <a class="btn btn-beacon" href="demo.html">Watch 2-min walkthrough</a>
+              <a class="btn btn-secondary" href="#simulator">Test write-conflict simulator</a>
             </div>
           </div>
+        </div>
 
-          <div class="calc-grid">
-            <div class="calc-inputs">
+        <!-- 4-Cell Recessed Bento KPI Strip -->
+        <div class="dv-kpi-strip" aria-label="Key product invariants">
+          <div class="dv-kpi-tile dv-kpi-tile--lead dv-dark-surface">
+            <span class="dv-kpi-label">Precedence hierarchy</span>
+            <span class="dv-kpi-val">Human rep &gt; Billing &gt; Clay &gt; MCP</span>
+          </div>
+          <div class="dv-kpi-tile">
+            <span class="dv-kpi-label">Avoided staging meter</span>
+            <span class="dv-kpi-val tabular">$0.03 / HubSpot workflow action</span>
+          </div>
+          <div class="dv-kpi-tile">
+            <span class="dv-kpi-label">Runtime LLM token burn</span>
+            <span class="dv-kpi-val tabular">$0 (100% deterministic rules)</span>
+          </div>
+          <div class="dv-kpi-tile">
+            <span class="dv-kpi-label">Fulfillment on checkout</span>
+            <span class="dv-kpi-val">Instant .zip + Polar License Key</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 01: Measured Platform Economics -->
+      <section class="dv-section" aria-labelledby="problem-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">01 / Measured platform economics</p>
+            <h2 id="problem-heading">Why HubSpot + Clay stacks either corrupt rep data or bleed workflow credits</h2>
+            <p class="section-intro">
+              Teams paying <span class="tabular">$495/mo</span> for Clay Growth CRM auto-sync face an architectural gap: neither native integrations nor HubSpot remote MCP enforce pre-write source precedence or bulk velocity caps.
+            </p>
+          </div>
+        </div>
+
+        <div class="problem-list">
+          <article class="dv-card problem-card">
+            <div class="problem-head">
+              <span class="problem-num tabular">01</span>
+              <h3 class="problem-title">Direct writes clobber human edits</h3>
+            </div>
+            <p class="problem-desc">
+              Clay, n8n, and AI agents silently overwrite rep-verified phone numbers, job titles, and lifecycle stages. Native HubSpot CRM restore runs post-hoc for <span class="tabular">14</span> days only &mdash; after sequences and deal routing have already fired.
+            </p>
+          </article>
+
+          <article class="dv-card problem-card">
+            <div class="problem-head">
+              <span class="problem-num tabular">02</span>
+              <h3 class="problem-title">Shadow staging burns metered credits</h3>
+            </div>
+            <p class="problem-desc">
+              Pushing payloads into <code class="mono">clay_staging_*</code> shadow columns and copying via HubSpot workflows triggers <span class="tabular">3</span> credits (<span class="tabular">$0.03</span>) per action on the first <span class="tabular">10,000</span> monthly actions &mdash; <span class="tabular">$270/mo</span> on <span class="tabular">3,000</span> synced contacts per portal, or forces a <span class="tabular">$720&ndash;$800/mo</span> Data Hub Pro upgrade.
+            </p>
+          </article>
+
+          <article class="dv-card problem-card">
+            <div class="problem-head">
+              <span class="problem-num tabular">03</span>
+              <h3 class="problem-title">Post-write batch cleaners arrive too late</h3>
+            </div>
+            <p class="problem-desc">
+              Scheduled batch hygiene tools (<span class="tabular">$25&ndash;$800/mo</span>) deduplicate records after the database has already been mutated, with no pre-write proxy, sentinel blocker, or fail-closed pre-email gate for incoming API payloads.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Section 02: Asymmetric Two-Column Bento Telemetry Grid (#calculator) -->
+      <section class="dv-section" id="calculator" aria-labelledby="calc-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">02 / Shadow-Staging Credit-Bleed Calculator</p>
+            <h2 id="calc-heading">Calculate exact monthly HubSpot staging bleed and Clay duplicate waste</h2>
+            <p class="section-intro">
+              Models HubSpot's published Flexible Seats-and-Credits workflow action tiers and Clay Growth re-enrichment rates using exact integer cent arithmetic in your browser.
+            </p>
+          </div>
+        </div>
+
+        <div class="dv-bento-calc">
+          <!-- Left Main Bento Card: Presets + KPIs + Stacked Capsule Visualization + Sliders -->
+          <div class="dv-card dv-calc-main">
+            <div class="dv-card-header">
+              <div class="dv-card-title-group">
+                <span class="dv-card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M5 19V11M10 19V6M15 19v-8M20 19V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+                  </svg>
+                </span>
+                <div>
+                  <h3>12-month cumulative staging &amp; duplicate burn</h3>
+                  <p class="dv-card-subtitle">Stacked monthly bleed vs flat WriteGuard license ceiling</p>
+                </div>
+              </div>
+
+              <!-- FIX-01: Explicit data-series legend swatches matching rendered chart 1:1 -->
+              <div class="dv-legend" aria-label="Chart series legend">
+                <span class="dv-legend-item">
+                  <i class="dv-legend-swatch" data-series="1" aria-hidden="true"></i>
+                  <span>HubSpot Staging Bleed</span>
+                </span>
+                <span class="dv-legend-item">
+                  <i class="dv-legend-swatch" data-series="2" aria-hidden="true"></i>
+                  <span>Clay Re-Enrichment Waste</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Scenario Preset Switcher -->
+            <div class="dv-segmented-bar">
+              <div class="preset-group" role="group" aria-label="Calculator scenario presets">
+                <button type="button" class="chip" data-calc-preset="agency10" aria-pressed="true">Agency (10 portals)</button>
+                <button type="button" class="chip" data-calc-preset="single" aria-pressed="false">Single portal (3k rows)</button>
+                <button type="button" class="chip" data-calc-preset="midmarket" aria-pressed="false">Mid-market (10k rows)</button>
+                <button type="button" class="chip" data-calc-preset="scale30" aria-pressed="false">Large agency (30 portals)</button>
+              </div>
+            </div>
+
+            <!-- 3-Tile Recessed KPI Row -->
+            <div class="dv-calc-kpis" aria-live="polite">
+              <div class="dv-mini-kpi dv-mini-kpi--lead dv-dark-surface">
+                <span class="dv-mini-kpi-label">Combined monthly waste</span>
+                <span id="out-total-bleed" class="dv-mini-kpi-val tabular">$2,410.20/mo</span>
+                <span id="out-total-usdc" class="dv-mini-kpi-sub tabular">241,020 USDc</span>
+              </div>
+              <div class="dv-mini-kpi">
+                <span class="dv-mini-kpi-label">HubSpot staging bleed</span>
+                <span id="out-hs-bleed" class="dv-mini-kpi-val tabular">$2,250/mo</span>
+                <span id="out-hs-usdc" class="dv-mini-kpi-sub tabular">225,000 USDc</span>
+              </div>
+              <div class="dv-mini-kpi">
+                <span class="dv-mini-kpi-label">Clay duplicate waste</span>
+                <span id="out-clay-bleed" class="dv-mini-kpi-val tabular">$160.20/mo</span>
+                <span id="out-clay-usdc" class="dv-mini-kpi-sub tabular">16,020 USDc</span>
+              </div>
+            </div>
+
+            <!-- Option 06 Signature 2-Series Stacked Capsule Bar Chart -->
+            <div class="dv-chart-wrap" role="region" aria-label="12-month cumulative waste stacked capsule chart">
+              <div class="dv-chart-meta-bar">
+                <span id="out-chart-caption" class="tabular">12-month cumulative waste: $28,922.40 (93% HubSpot staging · 7% Clay duplicates)</span>
+                <span id="out-chart-scale" class="tabular">Months 1 &rarr; 12</span>
+              </div>
+              <div class="dv-chart-plot">
+                <div class="dv-chart-yaxis tabular" aria-hidden="true">
+                  <span id="chart-y-max">$28,922</span>
+                  <span id="chart-y-mid">$14,461</span>
+                  <span>$0</span>
+                </div>
+                <div class="dv-chart-stage" id="dv-capsule-stage" aria-hidden="true">
+                  <div class="dv-chart-gridlines">
+                    <span class="dv-chart-gridline"></span>
+                    <span class="dv-chart-gridline"></span>
+                    <span class="dv-chart-gridline"></span>
+                  </div>
+                  <div class="dv-threshold-line" id="dv-license-line">
+                    <span class="dv-threshold-tag tabular" id="dv-license-tag">WriteGuard 12-mo · $1,788</span>
+                  </div>
+                  <!-- 12 capsule columns rendered deterministically via pure BigInt math -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Interactive Input Controls -->
+            <div class="calc-inputs-grid">
               <div class="field-group">
                 <div class="field-head">
                   <label for="in-portals">Client Portals</label>
@@ -1488,85 +3404,137 @@
                 <input id="rng-dup" class="range-input" type="range" min="0" max="10000" step="100" value="1000" aria-label="Wasted Duplicate Clay Rows per Month slider">
                 <span id="hint-dup" class="field-hint">Rows re-enriched or re-pushed without pre-write change detection (3 Data Credits + 2 Actions/row)</span>
               </div>
-
-              <p class="calc-note">
-                HubSpot piecewise meter (0 free credits remaining, 10-credit billing increments): 3c/action (1–10k), 2c/action (10k–55k), 50c/100 (55k–100k), 10c/100 (100k+). Clay Growth meter: 5c/Data Credit + 51c/100 Actions.
-              </p>
             </div>
 
-            <div class="calc-output" aria-live="polite">
-              <div>
-                <div class="calc-hero-metric">
-                  <div class="calc-hero-label">Estimated net monthly savings</div>
-                  <div id="out-net-savings" class="calc-hero-value tabular">$2,261.20/mo</div>
-                  <div id="out-annual-savings" class="calc-hero-sub tabular">$27,134.40/yr net after Agency license ($149/mo)</div>
+            <p class="calc-note">
+              HubSpot piecewise meter (0 free credits remaining, 10-credit billing increments): 3c/action (1&ndash;10k), 2c/action (10k&ndash;55k), 50c/100 (55k&ndash;100k), 10c/100 (100k+). Clay Growth meter: 5c/Data Credit + 51c/100 Actions.
+            </p>
+          </div>
+
+          <!-- Right Telemetry Rail: Dual 10-Slot Meters + Inverted Obsidian Forecast + Breakdown -->
+          <div class="dv-bento-side" aria-live="polite">
+            <div class="dv-meter-grid">
+              <!-- Neutral Meter: HubSpot Staging Actions Bypassed -->
+              <div class="dv-meter-card">
+                <div class="dv-meter-top">
+                  <h3 class="dv-meter-title">Staging Bypass</h3>
+                  <span id="meter-bypass-badge" class="dv-meter-pct tabular">100%</span>
                 </div>
-
-                <div id="out-low-bleed-note" class="calc-warning-box" role="status"></div>
-
-                <ul class="calc-ledger" aria-label="Monthly credit bleed breakdown">
-                  <li>
-                    <div>
-                      <strong>HubSpot shadow-staging bleed</strong>
-                      <span id="out-hs-meta" class="item-meta tabular">75,000 staging actions/mo across 10 portals ($225/portal)</span>
-                    </div>
-                    <div class="item-amount tabular">
-                      <span id="out-hs-bleed">$2,250/mo</span>
-                      <span id="out-hs-usdc" class="item-usdc">225,000 USDc</span>
-                    </div>
-                  </li>
-                  <li>
-                    <div>
-                      <strong>Clay duplicate re-run waste</strong>
-                      <span id="out-clay-meta" class="item-meta tabular">1,000 rows × (3 Data Credits + 2 Actions)</span>
-                    </div>
-                    <div class="item-amount tabular">
-                      <span id="out-clay-bleed">$160.20/mo</span>
-                      <span id="out-clay-usdc" class="item-usdc">16,020 USDc</span>
-                    </div>
-                  </li>
-                  <li>
-                    <div>
-                      <strong>Combined monthly waste</strong>
-                      <span class="item-meta">HubSpot staging credits + Clay duplicate rows</span>
-                    </div>
-                    <div class="item-amount tabular">
-                      <span id="out-total-bleed">$2,410.20/mo</span>
-                      <span id="out-total-usdc" class="item-usdc">241,020 USDc</span>
-                    </div>
-                  </li>
-                  <li>
-                    <div>
-                      <strong>Recommended WriteGuard tier</strong>
-                      <span id="out-tier-scope" class="item-meta">Up to 25 client portals included</span>
-                    </div>
-                    <div class="item-amount tabular">
-                      <span id="out-tier-badge" class="badge badge-info">Agency</span>
-                      <span id="out-tier-price" class="item-usdc">$149/mo (14,900 USDc)</span>
-                    </div>
-                  </li>
-                </ul>
+                <div>
+                  <div id="meter-bypass-val" class="dv-meter-val tabular">75k</div>
+                  <span class="dv-meter-sub">staging actions avoided / mo</span>
+                </div>
+                <div id="meter-bypass-slots" class="dv-battery" role="meter" aria-label="Staging actions eliminated percentage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                </div>
               </div>
 
-              <a id="out-tier-cta" class="btn btn-primary btn-block" href="#checkout-agency" data-checkout-tier="agency">
-                Get Agency License — $149/mo
-              </a>
+              <!-- Volt-Lime Highlight Quota Card (15.23:1 light / 14.37:1 dark) -->
+              <div class="dv-meter-card dv-meter-card--lime dv-lime-surface">
+                <div class="dv-meter-top">
+                  <h3 class="dv-meter-title">Waste Cut</h3>
+                  <span id="meter-waste-badge" class="dv-meter-pct tabular">94%</span>
+                </div>
+                <div>
+                  <div id="meter-waste-val" class="dv-meter-val tabular">94%</div>
+                  <span class="dv-meter-sub">net bleed cut after license</span>
+                </div>
+                <div id="meter-waste-slots" class="dv-battery" role="meter" aria-label="Percentage of monthly staging waste eliminated net of WriteGuard license" aria-valuemin="0" aria-valuemax="100" aria-valuenow="94">
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot is-filled"></span>
+                  <span class="dv-battery-slot"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Inverted Obsidian Forecast Card with Chartreuse Radial Glow (FIX-02 focus rings) -->
+            <div class="dv-forecast-card dv-dark-surface">
+              <div class="dv-forecast-eyebrow">
+                <span class="dv-forecast-dot" aria-hidden="true"></span>
+                <span>Monthly savings forecast</span>
+              </div>
+              <h3 class="dv-forecast-title">Estimated net monthly savings</h3>
+              <div id="out-net-savings" class="calc-hero-value tabular">$2,261.20/mo</div>
+              <div id="out-annual-savings" class="calc-hero-sub tabular">$27,134.40/yr net after Agency license ($149/mo)</div>
+
+              <div class="dv-forecast-bar-track" aria-hidden="true">
+                <div id="dv-forecast-bar-fill" class="dv-forecast-bar-fill" style="width: 94%;"></div>
+              </div>
+
+              <div id="out-low-bleed-note" class="calc-warning-box" role="status"></div>
+
+              <div class="dv-forecast-tier-row">
+                <div>
+                  <strong>Recommended tier</strong>
+                  <span id="out-tier-scope" class="dv-forecast-tier-meta">Up to 25 client portals included</span>
+                </div>
+                <div class="dv-forecast-tier-right tabular">
+                  <span id="out-tier-badge" class="badge badge-lime">Agency</span>
+                  <span id="out-tier-price" class="dv-forecast-tier-price">$149/mo (14,900 USDc)</span>
+                </div>
+              </div>
+
+              <div class="dv-forecast-actions">
+                <a id="out-tier-cta" class="btn btn-paper" href="#checkout-agency" data-checkout-tier="agency">
+                  Get Agency License &mdash; $149/mo
+                </a>
+                <a class="btn btn-glass" href="#pricing">Plans &rarr;</a>
+              </div>
+            </div>
+
+            <!-- Line-Item Telemetry Breakdown -->
+            <div class="dv-card">
+              <h3>Meter line-item breakdown</h3>
+              <ul class="calc-ledger" aria-label="Monthly credit bleed breakdown">
+                <li>
+                  <div>
+                    <strong>HubSpot shadow-staging</strong>
+                    <span id="out-hs-meta" class="item-meta tabular">75,000 staging actions/mo across 10 portals ($225/portal)</span>
+                  </div>
+                  <div class="item-amount tabular" id="out-hs-bleed-ledger">$2,250/mo</div>
+                </li>
+                <li>
+                  <div>
+                    <strong>Clay duplicate re-runs</strong>
+                    <span id="out-clay-meta" class="item-meta tabular">1,000 duplicate rows &times; (3 Data Credits + 2 Actions)</span>
+                  </div>
+                  <div class="item-amount tabular" id="out-clay-bleed-ledger">$160.20/mo</div>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Interactive Workbench 2: Dry-Run Write-Conflict Diff Simulator -->
-    <section id="simulator" aria-labelledby="sim-heading">
-      <div class="container">
-        <p class="section-index">03 / Dry-Run Write-Conflict Diff Simulator</p>
-        <h2 id="sim-heading">Inspect how every incoming CRM payload is evaluated before a single live write</h2>
-        <p class="section-intro">
-          Test five real-world HubSpot + Clay + n8n + MCP write conflicts or run a full <span class="tabular">3,000</span>-row batch preview. Every verdict is deterministic, defaults to dry-run preview, and drives a fail-closed Pre-Email Circuit Breaker.
-        </p>
+      <!-- Section 03: Dry-Run Write-Conflict Diff Simulator -->
+      <section class="dv-section" id="simulator" aria-labelledby="sim-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">03 / Dry-Run Write-Conflict Diff Simulator</p>
+            <h2 id="sim-heading">Inspect how every incoming CRM payload is evaluated before a single live write</h2>
+            <p class="section-intro">
+              Test five real-world HubSpot + Clay + n8n + MCP write conflicts or run a full <span class="tabular">3,000</span>-row batch preview. Every verdict is deterministic, defaults to dry-run preview, and drives a fail-closed Pre-Email Circuit Breaker.
+            </p>
+          </div>
+        </div>
 
-        <div class="workbench">
+        <div class="dv-card dv-sim-card">
           <div class="policy-bar" aria-label="Active source-precedence policy">
             <span>Active source precedence:</span>
             <span class="policy-step">1. Human rep edit</span>
@@ -1597,7 +3565,7 @@
             <div class="sim-stat">
               <span class="sim-stat-label">Pre-Email Circuit Breaker</span>
               <div id="sim-breaker-status" class="sim-stat-val">
-                <span class="badge badge-block">Halted — fail-closed</span>
+                <span class="badge badge-block">Halted &mdash; fail-closed</span>
               </div>
             </div>
             <div class="sim-stat">
@@ -1641,23 +3609,25 @@
             </button>
           </div>
 
-          <div id="sim-json-drawer" class="json-drawer" role="region" aria-label="Deterministic raw JSON diff">
+          <div id="sim-json-drawer" class="json-drawer dv-dark-surface" role="region" aria-label="Deterministic raw JSON diff">
             <pre><code id="sim-json-code"></code></pre>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Instant Digital Deliverables (Polar AUP Compliant) -->
-    <section id="rulepack" aria-labelledby="rulepack-heading">
-      <div class="container">
-        <p class="section-index">04 / Instant software delivery</p>
-        <h2 id="rulepack-heading">What you download immediately on checkout (Founding Rulepack v1.0 + License)</h2>
-        <p class="section-intro">
-          WriteGuard for CRM is instant-fulfillment B2B CRM data-integrity and API write-governance software. Every license delivers the complete deterministic software bundle (<code class="mono">writeguard-crm-founding-rulepack-v1.0.zip</code>) and a cryptographic Polar License Key immediately upon purchase.
-        </p>
+      <!-- Section 04: Instant Digital Deliverables (Polar AUP Compliant) -->
+      <section class="dv-section" id="rulepack" aria-labelledby="rulepack-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">04 / Instant software delivery</p>
+            <h2 id="rulepack-heading">What you download immediately on checkout (Founding Rulepack v1.0 + License)</h2>
+            <p class="section-intro">
+              WriteGuard for CRM is instant-fulfillment B2B CRM data-integrity and API write-governance software. Every license delivers the complete deterministic software bundle (<code class="mono">writeguard-crm-founding-rulepack-v1.0.zip</code>) and a cryptographic Polar License Key immediately upon purchase.
+            </p>
+          </div>
+        </div>
 
-        <div class="manifest-list">
+        <div class="dv-card manifest-list">
           <div class="manifest-row">
             <div>
               <span class="manifest-file">prewrite-firewall-n8n-v1.0.json</span>
@@ -1713,21 +3683,23 @@
             <span class="badge badge-info">License key</span>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Pricing -->
-    <section id="pricing" aria-labelledby="pricing-heading">
-      <div class="container">
-        <p class="section-index">05 / Founding software licenses</p>
-        <h2 id="pricing-heading">Flat monthly software licensing with zero per-record credit tax</h2>
-        <p class="section-intro">
-          Every tier includes immediate Polar File Downloads of <code class="mono">Founding Rulepack v1.0</code>, your Polar Software License Key, automated v1.x rulepack updates, and a <span class="tabular">14</span>-day <span class="tabular">100%</span> refund guarantee.
-        </p>
+      <!-- Section 05: Pricing -->
+      <section class="dv-section" id="pricing" aria-labelledby="pricing-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">05 / Founding software licenses</p>
+            <h2 id="pricing-heading">Flat monthly software licensing with zero per-record credit tax</h2>
+            <p class="section-intro">
+              Every tier includes immediate Polar File Downloads of <code class="mono">Founding Rulepack v1.0</code>, your Polar Software License Key, automated v1.x rulepack updates, and a <span class="tabular">14</span>-day <span class="tabular">100%</span> refund guarantee.
+            </p>
+          </div>
+        </div>
 
         <div class="pricing-grid">
           <!-- Pro -->
-          <article class="plan-col" id="checkout-pro">
+          <article class="dv-card plan-col" id="checkout-pro">
             <div>
               <div class="plan-head-row">
                 <h3>Pro</h3>
@@ -1749,16 +3721,16 @@
             </div>
 
             <a class="btn btn-secondary btn-block" href="#checkout-pro" data-checkout-tier="pro">
-              Get Pro License — $49/mo
+              Get Pro License &mdash; $49/mo
             </a>
           </article>
 
-          <!-- Agency -->
-          <article class="plan-col featured" id="checkout-agency">
+          <!-- Agency (Featured Inverted Obsidian Bento Card) -->
+          <article class="dv-forecast-card dv-dark-surface plan-col" id="checkout-agency">
             <div>
               <div class="plan-head-row">
                 <h3>Agency</h3>
-                <span class="badge badge-allow">RevOps teams</span>
+                <span class="badge badge-lime">RevOps teams</span>
               </div>
               <div class="plan-price-row">
                 <span class="plan-price tabular">$149</span>
@@ -1775,13 +3747,13 @@
               </ul>
             </div>
 
-            <a class="btn btn-primary btn-block" href="#checkout-agency" data-checkout-tier="agency">
-              Get Agency License — $149/mo
+            <a class="btn btn-lime-dark btn-block" href="#checkout-agency" data-checkout-tier="agency">
+              Get Agency License &mdash; $149/mo
             </a>
           </article>
 
           <!-- Scale -->
-          <article class="plan-col" id="checkout-scale">
+          <article class="dv-card plan-col" id="checkout-scale">
             <div>
               <div class="plan-head-row">
                 <h3>Scale / VPC</h3>
@@ -1803,44 +3775,46 @@
             </div>
 
             <a class="btn btn-secondary btn-block" href="#checkout-scale" data-checkout-tier="scale">
-              Get Scale License — $299/mo
+              Get Scale License &mdash; $299/mo
             </a>
           </article>
         </div>
 
-        <div class="guarantee-strip">
-          <strong>14-Day 100% Refund Guarantee:</strong> Checkout is processed by Polar.sh (Merchant of Record) with immediate download of Founding Rulepack v1.0 and your License Key. If WriteGuard for CRM does not fit your HubSpot, Clay, or n8n stack, request a full 100% refund within 14 days — see our <a href="refund.html">Refund Policy</a>.
+        <div class="dv-card-recessed guarantee-strip">
+          <strong>14-Day 100% Refund Guarantee:</strong> Checkout is processed by Polar.sh (Merchant of Record) with immediate download of Founding Rulepack v1.0 and your License Key. If WriteGuard for CRM does not fit your HubSpot, Clay, or n8n stack, request a full 100% refund within 14 days &mdash; see our <a href="refund.html">Refund Policy</a>.
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- Free Self-Serve 15-Min Read-Only X-Ray -->
-    <section id="xray" aria-labelledby="xray-heading">
-      <div class="container">
-        <p class="section-index">06 / Self-serve read-only diagnostic</p>
-        <h2 id="xray-heading">Verify your portal's 10 overwrite surfaces in 15 minutes — zero write access</h2>
-        <p class="section-intro">
-          Run the read-only X-Ray protocol yourself before installing any write-governance rulepack. No write scopes are requested, and all diagnostics work on anonymized or hashed records.
-        </p>
+      <!-- Section 06: Free Self-Serve 15-Min Read-Only X-Ray -->
+      <section class="dv-section" id="xray" aria-labelledby="xray-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">06 / Self-serve read-only diagnostic</p>
+            <h2 id="xray-heading">Verify your portal's 10 overwrite surfaces in 15 minutes &mdash; zero write access</h2>
+            <p class="section-intro">
+              Run the read-only X-Ray protocol yourself before installing any write-governance rulepack. No write scopes are requested, and all diagnostics work on anonymized or hashed records.
+            </p>
+          </div>
+        </div>
 
         <div class="xray-modes">
-          <div class="xray-panel">
+          <div class="dv-card xray-panel">
             <h3>Mode A: Zero-token HubSpot CSV export</h3>
             <p>
               Fastest check for agency teams without API setup. Export two native files from HubSpot UI:
             </p>
-            <ol style="margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-muted); display: flex; flex-direction: column; gap: 8px;">
-              <li><strong style="color: var(--ink);">Property History CSV:</strong> Contacts &rarr; Actions &rarr; Export &rarr; Include property history for <code class="mono">phone</code>, <code class="mono">jobtitle</code>, <code class="mono">lifecyclestage</code>, <code class="mono">hs_lead_status</code>, <code class="mono">company</code>, and <code class="mono">hubspot_owner_id</code> (30-day window).</li>
-              <li><strong style="color: var(--ink);">Property Schema CSV:</strong> Settings &rarr; Properties &rarr; Export Contact &amp; Company properties to count <code class="mono">clay_staging_*</code> shadow columns.</li>
+            <ol class="xray-steps">
+              <li><strong>Property History CSV:</strong> Contacts &rarr; Actions &rarr; Export &rarr; Include property history for <code class="mono">phone</code>, <code class="mono">jobtitle</code>, <code class="mono">lifecyclestage</code>, <code class="mono">hs_lead_status</code>, <code class="mono">company</code>, and <code class="mono">hubspot_owner_id</code> (30-day window).</li>
+              <li><strong>Property Schema CSV:</strong> Settings &rarr; Properties &rarr; Export Contact &amp; Company properties to count <code class="mono">clay_staging_*</code> shadow columns.</li>
             </ol>
           </div>
 
-          <div class="xray-panel">
+          <div class="dv-card xray-panel">
             <h3>Mode B: Read-only Private App <code class="mono">curl</code> check</h3>
             <p>
               Uses strictly <code class="mono">.read</code> scopes only (<code class="mono">crm.objects.contacts.read</code>, <code class="mono">crm.schemas.contacts.read</code>). Avoids HubSpot's <code class="mono">/search</code> endpoint, which omits <code class="mono">propertiesWithHistory</code>.
             </p>
-            <div class="code-snippet-wrap">
+            <div class="code-snippet-wrap dv-dark-surface">
               <pre><code id="xray-curl-code"># 1. Sample read-only property history (0 write scopes)
 curl -s "https://api.hubapi.com/crm/v3/objects/contacts?limit=25&amp;propertiesWithHistory=jobtitle,phone,lifecyclestage,hs_lead_status" \
   -H "Authorization: Bearer $HS_READONLY_TOKEN" &gt; hs_history.json
@@ -1853,89 +3827,93 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
           </div>
         </div>
 
-        <h3 style="margin-bottom: 14px;">10-Point Binary Exposure Checklist (Pass / Exposed)</h3>
-        <div class="checklist-grid">
-          <div class="check-item">
-            <span class="check-id tabular">01</span>
-            <div class="check-body">
-              <strong>Human-edit clobber</strong>
-              <span>Rep manual edits overwritten by newer integration, API, or AI writes in the last 30 days.</span>
+        <div class="dv-card checklist-card">
+          <h3>10-Point Binary Exposure Checklist (Pass / Exposed)</h3>
+          <div class="checklist-grid">
+            <div class="check-item">
+              <span class="check-id tabular">01</span>
+              <div class="check-body">
+                <strong>Human-edit clobber</strong>
+                <span>Rep manual edits overwritten by newer integration, API, or AI writes in the last 30 days.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">02</span>
-            <div class="check-body">
-              <strong>Shadow-property bloat</strong>
-              <span>3 or more custom <code class="mono">clay_staging_*</code> or temp columns maintained purely to avoid overwrites.</span>
+            <div class="check-item">
+              <span class="check-id tabular">02</span>
+              <div class="check-body">
+                <strong>Shadow-property bloat</strong>
+                <span>3 or more custom <code class="mono">clay_staging_*</code> or temp columns maintained purely to avoid overwrites.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">03</span>
-            <div class="check-body">
-              <strong>HubSpot staging credit bleed</strong>
-              <span>Copy/clear workflows burning <span class="tabular">$49+/mo</span> in workflow credits or forcing Data Hub Pro upgrades.</span>
+            <div class="check-item">
+              <span class="check-id tabular">03</span>
+              <div class="check-body">
+                <strong>HubSpot staging credit bleed</strong>
+                <span>Copy/clear workflows burning <span class="tabular">$49+/mo</span> in workflow credits or forcing Data Hub Pro upgrades.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">04</span>
-            <div class="check-body">
-              <strong>Clay duplicate re-run waste</strong>
-              <span>10%+ of Clay Actions or Data Credits spent re-pushing unchanged or protected CRM rows.</span>
+            <div class="check-item">
+              <span class="check-id tabular">04</span>
+              <div class="check-body">
+                <strong>Clay duplicate re-run waste</strong>
+                <span>10%+ of Clay Actions or Data Credits spent re-pushing unchanged or protected CRM rows.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">05</span>
-            <div class="check-body">
-              <strong>Blank &amp; sentinel clobber</strong>
-              <span>Valid fields replaced with empty strings, <code class="mono">&ldquo;N/A&rdquo;</code>, <code class="mono">&ldquo;Unknown&rdquo;</code>, or <code class="mono">&ldquo;null&rdquo;</code>.</span>
+            <div class="check-item">
+              <span class="check-id tabular">05</span>
+              <div class="check-body">
+                <strong>Blank &amp; sentinel clobber</strong>
+                <span>Valid fields replaced with empty strings, <code class="mono">&ldquo;N/A&rdquo;</code>, <code class="mono">&ldquo;Unknown&rdquo;</code>, or <code class="mono">&ldquo;null&rdquo;</code>.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">06</span>
-            <div class="check-body">
-              <strong>Lifecycle stage regression</strong>
-              <span>Automated writes downgrading Opportunity or Customer contacts back to Lead or Subscriber.</span>
+            <div class="check-item">
+              <span class="check-id tabular">06</span>
+              <div class="check-body">
+                <strong>Lifecycle stage regression</strong>
+                <span>Automated writes downgrading Opportunity or Customer contacts back to Lead or Subscriber.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">07</span>
-            <div class="check-body">
-              <strong>Fail-open sequence enrollment</strong>
-              <span>Email or sequence workflows lacking an explicit 2-node fail-closed check on write verdict.</span>
+            <div class="check-item">
+              <span class="check-id tabular">07</span>
+              <div class="check-body">
+                <strong>Fail-open sequence enrollment</strong>
+                <span>Email or sequence workflows lacking an explicit 2-node fail-closed check on write verdict.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">08</span>
-            <div class="check-body">
-              <strong>Unbounded MCP &amp; OAuth write scopes</strong>
-              <span>Connected AI/MCP clients or webhooks holding broad write scopes with no velocity cap.</span>
+            <div class="check-item">
+              <span class="check-id tabular">08</span>
+              <div class="check-body">
+                <strong>Unbounded MCP &amp; OAuth write scopes</strong>
+                <span>Connected AI/MCP clients or webhooks holding broad write scopes with no velocity cap.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">09</span>
-            <div class="check-body">
-              <strong>Un-keyed webhook retries</strong>
-              <span>Webhook write-backs lacking idempotency keys or case-normalized deduplication on retries.</span>
+            <div class="check-item">
+              <span class="check-id tabular">09</span>
+              <div class="check-body">
+                <strong>Un-keyed webhook retries</strong>
+                <span>Webhook write-backs lacking idempotency keys or case-normalized deduplication on retries.</span>
+              </div>
             </div>
-          </div>
-          <div class="check-item">
-            <span class="check-id tabular">10</span>
-            <div class="check-body">
-              <strong>Post-hoc recovery blind spot</strong>
-              <span>Irreversible downstream emails, Slack alerts, or billing syncs firing before 14-day restore can help.</span>
+            <div class="check-item">
+              <span class="check-id tabular">10</span>
+              <div class="check-body">
+                <strong>Post-hoc recovery blind spot</strong>
+                <span>Irreversible downstream emails, Slack alerts, or billing syncs firing before 14-day restore can help.</span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- FAQ -->
-    <section id="faq" aria-labelledby="faq-heading">
-      <div class="container">
-        <p class="section-index">07 / Technical FAQ</p>
-        <h2 id="faq-heading">Architecture, security, and billing questions</h2>
+      <!-- Section 07: Technical FAQ -->
+      <section class="dv-section" id="faq" aria-labelledby="faq-heading">
+        <div class="dv-section-head">
+          <div>
+            <p class="section-index">07 / Technical FAQ</p>
+            <h2 id="faq-heading">Architecture, security, and billing questions</h2>
+          </div>
+        </div>
 
-        <div class="faq-list">
+        <div class="dv-card faq-card">
           <details class="faq-item" open>
             <summary>Do you proxy or store my CRM OAuth tokens?</summary>
             <div class="faq-body">
@@ -1971,18 +3949,18 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
             </div>
           </details>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </main>
 
-  <footer class="site-footer">
-    <div class="container">
+    <!-- Bento Footer -->
+    <footer class="dv-card site-footer">
       <div class="footer-top">
-        <div>
-          <strong style="color: var(--ink);">WriteGuard for CRM</strong>
+        <div class="footer-brand">
+          <strong>WriteGuard for CRM</strong>
           <span> &mdash; B2B CRM Data-Integrity &amp; API Write-Governance Software</span>
         </div>
         <div class="footer-links">
+          <a href="demo.html">2-Min Demo</a>
           <a href="mailto:mariostosic0806@gmail.com" id="footer-support-link">mariostosic0806@gmail.com</a>
           <a href="terms.html">Terms of Service</a>
           <a href="privacy.html">Privacy Policy</a>
@@ -1992,8 +3970,44 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
       <p class="footer-legal">
         WriteGuard for CRM is an independent data-governance software product built to work with HubSpot, Clay, n8n, and Model Context Protocol (MCP) workflows. It is not affiliated with, endorsed by, or sponsored by HubSpot, Inc., Clay Labs, Inc., or n8n GmbH. Orders, invoicing, and global tax/VAT compliance are handled by Polar.sh as Merchant of Record.
       </p>
-    </div>
-  </footer>
+    </footer>
+  </div>
+
+  <!-- Mobile Floating Obsidian Bottom Pill Dock (<= 760px) -->
+  <nav class="dv-mobile-dock dv-dark-surface" aria-label="Mobile quick navigation">
+    <a class="dv-dock-link is-active" href="#top" data-dock-target="top">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19v-8.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>
+      </svg>
+      <span>Overview</span>
+    </a>
+    <a class="dv-dock-link" href="#calculator" data-dock-target="calculator">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 19V11M10 19V6M15 19v-8M20 19V9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"></path>
+      </svg>
+      <span>Meter</span>
+    </a>
+    <a class="dv-dock-link" href="#simulator" data-dock-target="simulator">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M12 3.5l7 2.8v5.5c0 4.3-2.9 8.1-7 9.2-4.1-1.1-7-4.9-7-9.2V6.3l7-2.8z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"></path>
+      </svg>
+      <span>Firewall</span>
+    </a>
+    <a class="dv-dock-link" href="#pricing" data-dock-target="pricing">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3.5" y="6" width="17" height="12" rx="2.5" stroke="currentColor" stroke-width="1.9"></rect>
+        <path d="M3.5 10.5h17" stroke="currentColor" stroke-width="1.9"></path>
+      </svg>
+      <span>Pricing</span>
+    </a>
+    <a class="dv-dock-link" href="demo.html">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.9"></circle>
+        <path d="M10.2 8.8l5.2 3.2-5.2 3.2V8.8z" fill="currentColor"></path>
+      </svg>
+      <span>Demo</span>
+    </a>
+  </nav>
 
   <!-- Polar Checkout Fallback / Setup Modal (opens ONLY when POLAR_CHECKOUT_URLS still has "#checkout-*" placeholder) -->
   <div id="checkout-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
@@ -2001,19 +4015,19 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
       <div class="modal-head">
         <div>
           <span class="badge badge-info" id="modal-tier-badge">Agency License</span>
-          <h3 id="modal-title" style="margin-top: 8px; margin-bottom: 0;">Complete checkout via Polar.sh</h3>
+          <h2 id="modal-title">Complete checkout via Polar.sh</h2>
         </div>
         <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close checkout dialog">&times;</button>
       </div>
 
-      <p style="margin: 0; font-size: 14px; color: var(--ink-muted);">
-        Instant digital fulfillment of <code class="mono">WriteGuard for CRM — Founding Rulepack v1.0</code> and your Polar Software License Key.
+      <p class="modal-intro">
+        Instant digital fulfillment of <code class="mono">WriteGuard for CRM &mdash; Founding Rulepack v1.0</code> and your Polar Software License Key.
       </p>
 
       <div class="modal-meta">
-        <p><strong>Selected plan:</strong> <span id="modal-plan-summary" class="tabular">Agency — $149/mo (up to 25 portals)</span></p>
+        <p><strong>Selected plan:</strong> <span id="modal-plan-summary" class="tabular">Agency &mdash; $149/mo (up to 25 portals)</span></p>
         <p><strong>Included immediately:</strong> <code class="mono">prewrite-firewall-n8n-v1.0.json</code>, <code class="mono">firewall-engine.mjs</code>, <code class="mono">clay-staging-eliminator-schema.csv</code>, <code class="mono">readonly-xray-audit-kit.md</code>, <code class="mono">verify_firewall_logic.mjs</code>, and License Key.</p>
-        <p style="background: var(--warn-bg); color: var(--warn-ink); padding: 10px 12px; border-radius: 4px; margin-top: 10px;"><strong>Checkout link status:</strong> Live Polar checkout URL for <code class="mono" style="background: rgba(255,255,255,0.65); color: var(--warn-ink);" id="modal-config-key">POLAR_CHECKOUT_URLS.agency</code> is being finalized. Email support for an immediate direct Polar invoice link, or run the free read-only X-Ray protocol now.</p>
+        <p class="modal-status-notice"><strong>Checkout link status:</strong> Live Polar checkout URL for <code class="mono" id="modal-config-key">POLAR_CHECKOUT_URLS.agency</code> is being finalized. Email support for an immediate direct Polar invoice link, or run the free read-only X-Ray protocol now.</p>
       </div>
 
       <div class="modal-actions">
@@ -2032,6 +4046,148 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
       "use strict";
 
       /* =====================================================================
+         0. SHARED OPTION 06 SHELL: THEME, CALM MOTION, RAIL EXPAND & SCROLLSPY
+         ===================================================================== */
+      var rootEl = document.documentElement;
+      var btnTheme = document.getElementById("btn-theme-toggle");
+      var iconMoon = document.getElementById("icon-theme-moon");
+      var iconSun = document.getElementById("icon-theme-sun");
+      var btnMotion = document.getElementById("btn-motion-toggle");
+      var btnRail = document.getElementById("btn-rail-toggle");
+
+      function isCalmMotion() {
+        var prm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        return prm || rootEl.getAttribute("data-motion") === "calm";
+      }
+
+      function syncThemeUI(mode) {
+        var isDark = mode === "dark";
+        rootEl.setAttribute("data-theme", mode);
+        rootEl.classList.toggle("dark", isDark);
+        if (iconMoon) iconMoon.toggleAttribute("hidden", isDark);
+        if (iconSun) iconSun.toggleAttribute("hidden", !isDark);
+        if (btnTheme) {
+          var nextLabel = isDark ? "Switch to light theme" : "Switch to dark theme";
+          btnTheme.setAttribute("aria-label", nextLabel);
+          btnTheme.setAttribute("title", nextLabel);
+        }
+      }
+
+      function applyTheme(mode, clickEvent) {
+        var commit = function () {
+          syncThemeUI(mode);
+          try { localStorage.setItem("wg-theme", mode); } catch (e) {}
+        };
+
+        if (!isCalmMotion() && typeof document.startViewTransition === "function" && clickEvent && btnTheme) {
+          var rect = btnTheme.getBoundingClientRect();
+          var cx = Math.round(rect.left + rect.width / 2);
+          var cy = Math.round(rect.top + rect.height / 2);
+          var maxR = Math.ceil(Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy)));
+          var vt = document.startViewTransition(commit);
+          vt.ready.then(function () {
+            document.documentElement.animate(
+              { clipPath: ["circle(0px at " + cx + "px " + cy + "px)", "circle(" + maxR + "px at " + cx + "px " + cy + "px)"] },
+              { duration: 420, easing: "cubic-bezier(0.65, 0, 0.35, 1)", pseudoElement: "::view-transition-new(root)" }
+            );
+          }).catch(function () {});
+        } else {
+          commit();
+        }
+      }
+
+      function syncMotionUI(mode) {
+        var calm = mode === "calm";
+        rootEl.setAttribute("data-motion", calm ? "calm" : "default");
+        if (btnMotion) {
+          btnMotion.setAttribute("aria-pressed", calm ? "true" : "false");
+          var label = calm ? "Calm motion enabled (click for standard motion)" : "Enable calm motion mode";
+          btnMotion.setAttribute("aria-label", label);
+          btnMotion.setAttribute("title", label);
+        }
+      }
+
+      function syncRailUI(expanded) {
+        rootEl.setAttribute("data-rail", expanded ? "expanded" : "collapsed");
+        if (btnRail) {
+          btnRail.setAttribute("aria-expanded", expanded ? "true" : "false");
+          var label = expanded ? "Collapse navigation rail" : "Expand navigation rail";
+          btnRail.setAttribute("aria-label", label);
+          btnRail.setAttribute("title", label);
+        }
+      }
+
+      syncThemeUI(rootEl.getAttribute("data-theme") === "dark" ? "dark" : "light");
+      syncMotionUI(rootEl.getAttribute("data-motion") === "calm" ? "calm" : "default");
+      syncRailUI(rootEl.getAttribute("data-rail") === "expanded");
+
+      if (btnTheme) {
+        btnTheme.addEventListener("click", function (ev) {
+          var current = rootEl.getAttribute("data-theme") === "dark" ? "dark" : "light";
+          applyTheme(current === "dark" ? "light" : "dark", ev);
+        });
+      }
+
+      if (btnMotion) {
+        btnMotion.addEventListener("click", function () {
+          var next = rootEl.getAttribute("data-motion") === "calm" ? "default" : "calm";
+          syncMotionUI(next);
+          try { localStorage.setItem("wg-motion", next); } catch (e) {}
+        });
+      }
+
+      if (btnRail) {
+        btnRail.addEventListener("click", function () {
+          var nextExpanded = rootEl.getAttribute("data-rail") !== "expanded";
+          syncRailUI(nextExpanded);
+          try { localStorage.setItem("wg-rail", nextExpanded ? "expanded" : "collapsed"); } catch (e) {}
+        });
+      }
+
+      /* Respect OS prefers-color-scheme changes automatically when wg-theme is unset */
+      if (window.matchMedia) {
+        var darkMq = window.matchMedia("(prefers-color-scheme: dark)");
+        var onSchemeChange = function (e) {
+          try {
+            var saved = localStorage.getItem("wg-theme");
+            if (saved !== "light" && saved !== "dark") {
+              syncThemeUI(e.matches ? "dark" : "light");
+            }
+          } catch (err) {}
+        };
+        if (typeof darkMq.addEventListener === "function") {
+          darkMq.addEventListener("change", onSchemeChange);
+        }
+      }
+
+      /* Active rail + mobile dock highlight via IntersectionObserver */
+      var navTargets = ["top", "calculator", "simulator", "rulepack", "pricing", "xray"];
+      function setActiveNav(id) {
+        document.querySelectorAll("[data-rail-target]").forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("data-rail-target") === id);
+        });
+        var dockId = (id === "rulepack" || id === "xray") ? "pricing" : id;
+        document.querySelectorAll("[data-dock-target]").forEach(function (link) {
+          link.classList.toggle("is-active", link.getAttribute("data-dock-target") === dockId);
+        });
+      }
+
+      if ("IntersectionObserver" in window) {
+        var sectionObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting && entry.target.id) {
+              setActiveNav(entry.target.id);
+            }
+          });
+        }, { rootMargin: "-22% 0px -62% 0px", threshold: 0 });
+
+        navTargets.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) sectionObserver.observe(el);
+        });
+      }
+
+      /* =====================================================================
          1. PURE INTEGER CURRENCY & CREDIT MATH (BigInt — ZERO FLOATS)
          ===================================================================== */
       function minBig(a, b) { return a < b ? a : b; }
@@ -2042,6 +4198,21 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         var abs = neg ? -nBig : nBig;
         var str = abs.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
         return neg ? "-" + str : str;
+      }
+
+      function formatCompactInt(nBig) {
+        var abs = nBig < 0n ? -nBig : nBig;
+        if (abs >= 1000000n) {
+          var wholeM = abs / 1000000n;
+          var tenthM = (abs % 1000000n) / 100000n;
+          return (tenthM > 0n ? wholeM.toString() + "." + tenthM.toString() : wholeM.toString()) + "M";
+        }
+        if (abs >= 1000n) {
+          var wholeK = abs / 1000n;
+          var tenthK = (abs % 1000n) / 100n;
+          return (wholeK < 10n && tenthK > 0n ? wholeK.toString() + "." + tenthK.toString() : wholeK.toString()) + "k";
+        }
+        return formatInt(abs);
       }
 
       function formatUsdc(centsBig, forceDecimals) {
@@ -2056,6 +4227,14 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         }
         var cStr = rem < 10n ? "0" + rem.toString() : rem.toString();
         return prefix + dStr + "." + cStr;
+      }
+
+      /* Pure integer rounded percentage: clamp(round(num * 100 / den), 0, 100) */
+      function pctIntBig(numBig, denBig) {
+        if (denBig <= 0n || numBig <= 0n) return 0n;
+        var raw = (numBig * 100n + (denBig / 2n)) / denBig;
+        if (raw > 100n) return 100n;
+        return raw;
       }
 
       /* Exact piecewise integer HubSpot workflow credit & Clay duplicate meter formula */
@@ -2118,7 +4297,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
       }
 
       /* =====================================================================
-         2. CALCULATOR UI BINDING
+         2. CALCULATOR UI BINDING + CAPSULE CHART & 10-SLOT QUOTA METERS
          ===================================================================== */
       var calcEls = {
         inPortals: document.getElementById("in-portals"),
@@ -2134,16 +4313,29 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         outLowNote: document.getElementById("out-low-bleed-note"),
         outHsMeta: document.getElementById("out-hs-meta"),
         outHsBleed: document.getElementById("out-hs-bleed"),
+        outHsBleedLedger: document.getElementById("out-hs-bleed-ledger"),
         outHsUsdc: document.getElementById("out-hs-usdc"),
         outClayMeta: document.getElementById("out-clay-meta"),
         outClayBleed: document.getElementById("out-clay-bleed"),
+        outClayBleedLedger: document.getElementById("out-clay-bleed-ledger"),
         outClayUsdc: document.getElementById("out-clay-usdc"),
         outTotalBleed: document.getElementById("out-total-bleed"),
         outTotalUsdc: document.getElementById("out-total-usdc"),
         outTierScope: document.getElementById("out-tier-scope"),
         outTierBadge: document.getElementById("out-tier-badge"),
         outTierPrice: document.getElementById("out-tier-price"),
-        outTierCta: document.getElementById("out-tier-cta")
+        outTierCta: document.getElementById("out-tier-cta"),
+        meterBypassVal: document.getElementById("meter-bypass-val"),
+        meterWasteBadge: document.getElementById("meter-waste-badge"),
+        meterWasteVal: document.getElementById("meter-waste-val"),
+        meterWasteSlots: document.getElementById("meter-waste-slots"),
+        forecastBarFill: document.getElementById("dv-forecast-bar-fill"),
+        chartStage: document.getElementById("dv-capsule-stage"),
+        chartYMax: document.getElementById("chart-y-max"),
+        chartYMid: document.getElementById("chart-y-mid"),
+        chartCaption: document.getElementById("out-chart-caption"),
+        licenseLine: document.getElementById("dv-license-line"),
+        licenseTag: document.getElementById("dv-license-tag")
       };
 
       var CALC_PRESETS = {
@@ -2152,6 +4344,39 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         midmarket: { portals: 1, records: 10000, actions: 3, dup: 1000 },
         scale30: { portals: 30, records: 2500, actions: 3, dup: 2500 }
       };
+
+      /* Build 12 static capsule column DOM nodes once */
+      var capsuleCols = [];
+      (function initCapsuleColumns() {
+        if (!calcEls.chartStage) return;
+        for (var m = 1; m <= 12; m++) {
+          var col = document.createElement("div");
+          col.className = "dv-cap-col" + (m === 12 ? " is-peak" : "");
+
+          var track = document.createElement("div");
+          track.className = "dv-cap-track";
+
+          var seg1 = document.createElement("div");
+          seg1.className = "dv-cap-seg";
+          seg1.setAttribute("data-series", "1");
+
+          var seg2 = document.createElement("div");
+          seg2.className = "dv-cap-seg";
+          seg2.setAttribute("data-series", "2");
+
+          track.appendChild(seg1);
+          track.appendChild(seg2);
+
+          var lbl = document.createElement("span");
+          lbl.className = "dv-cap-xlabel tabular";
+          lbl.textContent = String(m);
+
+          col.appendChild(track);
+          col.appendChild(lbl);
+          calcEls.chartStage.appendChild(col);
+          capsuleCols.push({ seg1: seg1, seg2: seg2, month: BigInt(m) });
+        }
+      })();
 
       function clampInt(raw, min, max, fallback) {
         var parsed = parseInt(String(raw), 10);
@@ -2169,6 +4394,65 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
           var match = cfg && cfg.portals === p && cfg.records === r && cfg.actions === a && cfg.dup === d;
           btn.setAttribute("aria-pressed", match ? "true" : "false");
         });
+      }
+
+      function renderBatterySlots(container, pctBig) {
+        if (!container) return;
+        var filledCount = Number((pctBig + 5n) / 10n);
+        if (filledCount < 0) filledCount = 0;
+        if (filledCount > 10) filledCount = 10;
+        container.setAttribute("aria-valuenow", pctBig.toString());
+        var slots = container.querySelectorAll(".dv-battery-slot");
+        slots.forEach(function (slot, idx) {
+          slot.classList.toggle("is-filled", idx < filledCount);
+        });
+      }
+
+      function renderCapsuleChart(res) {
+        var annualBleedUsdc = res.totalBleedUsdc * 12n;
+        var annualLicenseUsdc = res.tier.priceUsdc * 12n;
+        var chartCeilingUsdc = maxBig(annualBleedUsdc, annualLicenseUsdc);
+        if (chartCeilingUsdc <= 0n) chartCeilingUsdc = 10000n;
+
+        if (calcEls.chartYMax) {
+          calcEls.chartYMax.textContent = formatUsdc(chartCeilingUsdc);
+        }
+        if (calcEls.chartYMid) {
+          calcEls.chartYMid.textContent = formatUsdc(chartCeilingUsdc / 2n);
+        }
+
+        var hsSharePct = pctIntBig(res.hsBleedAgencyUsdc, res.totalBleedUsdc);
+        var claySharePct = res.totalBleedUsdc > 0n ? (100n - hsSharePct) : 0n;
+
+        if (calcEls.chartCaption) {
+          calcEls.chartCaption.textContent =
+            "12-mo cumulative waste: " +
+            formatUsdc(annualBleedUsdc, annualBleedUsdc % 100n !== 0n) +
+            " (" + hsSharePct.toString() + "% HubSpot staging · " + claySharePct.toString() + "% Clay duplicates)";
+        }
+
+        capsuleCols.forEach(function (item) {
+          var cumHs = res.hsBleedAgencyUsdc * item.month;
+          var cumClay = res.clayBleedUsdc * item.month;
+          var h1Pct = pctIntBig(cumHs, chartCeilingUsdc);
+          var h2Pct = pctIntBig(cumClay, chartCeilingUsdc);
+          if (h1Pct + h2Pct > 100n) {
+            h1Pct = 100n - h2Pct;
+          }
+          item.seg1.style.height = h1Pct.toString() + "%";
+          item.seg2.style.height = h2Pct.toString() + "%";
+          item.seg1.classList.toggle("has-bead", h1Pct >= 10n);
+          item.seg2.classList.toggle("has-bead", h2Pct >= 10n);
+        });
+
+        /* Position dashed WriteGuard 12-month license threshold line (pure BigInt % clamped 6..92%) */
+        if (calcEls.licenseLine && calcEls.licenseTag) {
+          var linePct = pctIntBig(annualLicenseUsdc, chartCeilingUsdc);
+          if (linePct < 6n) linePct = 6n;
+          if (linePct > 92n) linePct = 92n;
+          calcEls.licenseLine.style.bottom = "calc(26px + (100% - 26px) * " + linePct.toString() + " / 100)";
+          calcEls.licenseTag.textContent = "WriteGuard 12-mo · " + formatUsdc(annualLicenseUsdc);
+        }
       }
 
       function renderCalculator() {
@@ -2194,13 +4478,19 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         var clayBleedStr = formatUsdc(res.clayBleedUsdc, res.clayBleedUsdc % 100n !== 0n) + "/mo";
         var totalBleedStr = formatUsdc(res.totalBleedUsdc, res.totalBleedUsdc % 100n !== 0n) + "/mo";
 
+        var wasteCutPct = (res.netSavingsUsdc > 0n && res.totalBleedUsdc > 0n)
+          ? pctIntBig(res.netSavingsUsdc, res.totalBleedUsdc)
+          : 0n;
+
         if (res.netSavingsUsdc >= 0n) {
           calcEls.outNet.textContent = formatUsdc(res.netSavingsUsdc, res.netSavingsUsdc % 100n !== 0n) + "/mo";
+          calcEls.outNet.classList.remove("is-negative");
           calcEls.outAnnual.textContent = formatUsdc(res.annualNetUsdc, res.annualNetUsdc % 100n !== 0n) + "/yr net after " + res.tier.name + " license (" + tierPriceStr + ")";
           calcEls.outLowNote.classList.remove("visible");
           calcEls.outLowNote.textContent = "";
         } else {
           calcEls.outNet.textContent = formatUsdc(res.netSavingsUsdc, res.netSavingsUsdc % 100n !== 0n) + "/mo";
+          calcEls.outNet.classList.add("is-negative");
           calcEls.outAnnual.textContent = "Direct credit bleed (" + totalBleedStr + ") is below " + res.tier.name + " (" + tierPriceStr + ")";
           calcEls.outLowNote.textContent = "At this sync volume, monthly credit savings alone do not offset the license fee. Use WriteGuard primarily for rep-edit and lifecycle protection, or start with the free Read-Only X-Ray below.";
           calcEls.outLowNote.classList.add("visible");
@@ -2209,10 +4499,12 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         var portalWord = portals === 1 ? "1 portal" : formatInt(res.portals) + " portals";
         calcEls.outHsMeta.textContent = formatInt(res.actionsAgency) + " staging actions/mo across " + portalWord + " (" + formatUsdc(res.hsBleedPortalUsdc) + "/portal)";
         calcEls.outHsBleed.textContent = hsBleedStr;
+        if (calcEls.outHsBleedLedger) calcEls.outHsBleedLedger.textContent = hsBleedStr;
         calcEls.outHsUsdc.textContent = formatInt(res.hsBleedAgencyUsdc) + " USDc";
 
-        calcEls.outClayMeta.textContent = formatInt(BigInt(dup)) + " duplicate rows × (3 Data Credits + 2 Actions)";
+        calcEls.outClayMeta.textContent = formatInt(BigInt(dup)) + " duplicate rows \u00d7 (3 Data Credits + 2 Actions)";
         calcEls.outClayBleed.textContent = clayBleedStr;
+        if (calcEls.outClayBleedLedger) calcEls.outClayBleedLedger.textContent = clayBleedStr;
         calcEls.outClayUsdc.textContent = formatInt(res.clayBleedUsdc) + " USDc";
 
         calcEls.outTotalBleed.textContent = totalBleedStr;
@@ -2224,8 +4516,25 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
 
         calcEls.outTierCta.setAttribute("data-checkout-tier", res.tier.id);
         calcEls.outTierCta.setAttribute("href", getCheckoutHref(res.tier.id));
-        calcEls.outTierCta.textContent = "Get " + res.tier.name + " License — " + tierPriceStr;
+        calcEls.outTierCta.textContent = "Get " + res.tier.name + " License \u2014 " + tierPriceStr;
 
+        /* Update Dual 10-Slot Quota Meters + Forecast Bar */
+        if (calcEls.meterBypassVal) {
+          calcEls.meterBypassVal.textContent = formatCompactInt(res.actionsAgency);
+        }
+        if (calcEls.meterWasteBadge) {
+          calcEls.meterWasteBadge.textContent = wasteCutPct.toString() + "%";
+        }
+        if (calcEls.meterWasteVal) {
+          calcEls.meterWasteVal.textContent = wasteCutPct.toString() + "%";
+        }
+        renderBatterySlots(calcEls.meterWasteSlots, wasteCutPct);
+
+        if (calcEls.forecastBarFill) {
+          calcEls.forecastBarFill.style.width = wasteCutPct.toString() + "%";
+        }
+
+        renderCapsuleChart(res);
         syncCalcPresetButtons(portals, records, actions, dup);
       }
 
@@ -2268,7 +4577,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
       var SIM_SCENARIOS = {
         "rep-phone": {
           breakerBadgeClass: "badge-block",
-          breakerLabel: "Halted — fail-closed",
+          breakerLabel: "Halted \u2014 fail-closed",
           creditsSavedUsdc: 9n,
           creditsDetail: "3 skipped HubSpot staging actions",
           modeLabel: "Dry-Run Preview (0 live writes)",
@@ -2283,7 +4592,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "+1-555-0100",
               incomingSource: "Clay enrichment (Rank 3)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — human edit protected",
+              verdictText: "Blocked \u2014 human edit protected",
               reason: "Higher-rank human edit preserved; zero shadow staging copy required.",
               savedUsdc: 9n
             }
@@ -2304,7 +4613,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         },
         "blank-title": {
           breakerBadgeClass: "badge-allow",
-          breakerLabel: "Cleared — safe write verified",
+          breakerLabel: "Cleared \u2014 safe write verified",
           creditsSavedUsdc: 9n,
           creditsDetail: "3 skipped HubSpot staging actions",
           modeLabel: "Dry-Run Preview (0 live writes)",
@@ -2319,7 +4628,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "VP Revenue Operations",
               incomingSource: "Clay enrichment (Rank 3)",
               verdictClass: "badge-allow",
-              verdictText: "Allowed — blank field filled",
+              verdictText: "Allowed \u2014 blank field filled",
               reason: "Target property is empty and incoming value passed sentinel checks; direct patch cleared.",
               savedUsdc: 9n
             }
@@ -2340,7 +4649,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         },
         "lifecycle-downgrade": {
           breakerBadgeClass: "badge-block",
-          breakerLabel: "Halted — fail-closed",
+          breakerLabel: "Halted \u2014 fail-closed",
           creditsSavedUsdc: 9n,
           creditsDetail: "3 skipped actions + pipeline intact",
           modeLabel: "Dry-Run Preview (0 live writes)",
@@ -2355,8 +4664,8 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "Lead",
               incomingSource: "n8n workflow (Rank 4)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — lifecycle downgrade",
-              reason: "Monotonic funnel guard rejected backward stage move (Opportunity → Lead).",
+              verdictText: "Blocked \u2014 lifecycle downgrade",
+              reason: "Monotonic funnel guard rejected backward stage move (Opportunity \u2192 Lead).",
               savedUsdc: 9n
             }
           ],
@@ -2376,7 +4685,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         },
         "mcp-sentinel": {
           breakerBadgeClass: "badge-block",
-          breakerLabel: "Halted — fail-closed",
+          breakerLabel: "Halted \u2014 fail-closed",
           creditsSavedUsdc: 9n,
           creditsDetail: "3 skipped actions + merge token safe",
           modeLabel: "Dry-Run Preview (0 live writes)",
@@ -2391,7 +4700,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "\"N/A\"",
               incomingSource: "MCP AI agent (Rank 4)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — placeholder rejected",
+              verdictText: "Blocked \u2014 placeholder rejected",
               reason: "Sentinel filter caught \"N/A\" before clobbering verified billing record and email merge tags.",
               savedUsdc: 9n
             }
@@ -2412,7 +4721,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         },
         "velocity-cap": {
           breakerBadgeClass: "badge-warn",
-          breakerLabel: "Locked — velocity circuit breaker tripped",
+          breakerLabel: "Locked \u2014 velocity circuit breaker tripped",
           creditsSavedUsdc: 2250n,
           creditsDetail: "750 runaway loop actions stopped",
           modeLabel: "Dry-Run Preview (0 live writes)",
@@ -2427,7 +4736,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "Open (write #101/min)",
               incomingSource: "n8n retry loop (Rank 4)",
               verdictClass: "badge-warn",
-              verdictText: "Tripped — velocity cap reached",
+              verdictText: "Tripped \u2014 velocity cap reached",
               reason: "Exceeded 100 writes/min ceiling (250 queued); remaining writes quarantined fail-closed.",
               savedUsdc: 2250n
             }
@@ -2450,7 +4759,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         },
         "batch-3000": {
           breakerBadgeClass: "badge-allow",
-          breakerLabel: "Active — 612 isolated / 2,388 cleared",
+          breakerLabel: "Active \u2014 612 isolated / 2,388 cleared",
           creditsSavedUsdc: 27000n,
           creditsDetail: "9,000 staging actions avoided on 1 portal",
           modeLabel: "Full 3,000-row Dry-Run Batch (0 live writes)",
@@ -2465,7 +4774,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "+1-555-0100",
               incomingSource: "Clay enrichment (Rank 3)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — human edit protected",
+              verdictText: "Blocked \u2014 human edit protected",
               reason: "318 rep-edited fields protected across batch.",
               savedUsdc: 9n
             },
@@ -2478,7 +4787,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "VP Revenue Operations",
               incomingSource: "Clay enrichment (Rank 3)",
               verdictClass: "badge-allow",
-              verdictText: "Allowed — blank field filled",
+              verdictText: "Allowed \u2014 blank field filled",
               reason: "2,388 blank fields cleared for direct write without staging columns.",
               savedUsdc: 9n
             },
@@ -2491,7 +4800,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "Lead",
               incomingSource: "n8n workflow (Rank 4)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — lifecycle downgrade",
+              verdictText: "Blocked \u2014 lifecycle downgrade",
               reason: "124 automated funnel regressions prevented.",
               savedUsdc: 9n
             },
@@ -2504,7 +4813,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
               incomingVal: "\"N/A\"",
               incomingSource: "MCP AI agent (Rank 4)",
               verdictClass: "badge-block",
-              verdictText: "Blocked — placeholder rejected",
+              verdictText: "Blocked \u2014 placeholder rejected",
               reason: "142 sentinel placeholders + 28 duplicate retry loops halted.",
               savedUsdc: 9n
             }
@@ -2622,9 +4931,9 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
          4. POLAR CHECKOUT LINK WIRING & FALLBACK MODAL
          ===================================================================== */
       var PLAN_META = {
-        pro: { badge: "Pro License", summary: "Pro — $49/mo (1 production portal · 4,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.pro" },
-        agency: { badge: "Agency License", summary: "Agency — $149/mo (up to 25 client portals · 14,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.agency" },
-        scale: { badge: "Scale / VPC License", summary: "Scale / Self-Hosted VPC — $299/mo (unlimited portals · 29,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.scale" }
+        pro: { badge: "Pro License", summary: "Pro \u2014 $49/mo (1 production portal \u00b7 4,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.pro" },
+        agency: { badge: "Agency License", summary: "Agency \u2014 $149/mo (up to 25 client portals \u00b7 14,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.agency" },
+        scale: { badge: "Scale / VPC License", summary: "Scale / Self-Hosted VPC \u2014 $299/mo (unlimited portals \u00b7 29,900 USDc/mo)", key: "POLAR_CHECKOUT_URLS.scale" }
       };
 
       function getCheckoutHref(tierId) {
@@ -2654,7 +4963,7 @@ curl -s "https://api.hubapi.com/crm/v3/properties/contacts" \
         modalConfigKey.textContent = meta.key;
         modalEmailCta.setAttribute(
           "href",
-          "mailto:" + supportEmail + "?subject=" + encodeURIComponent("WriteGuard for CRM — " + meta.badge + " Polar Checkout Link")
+          "mailto:" + supportEmail + "?subject=" + encodeURIComponent("WriteGuard for CRM \u2014 " + meta.badge + " Polar Checkout Link")
         );
         modal.hidden = false;
         modal.classList.add("open");

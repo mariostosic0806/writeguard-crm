@@ -9,379 +9,1613 @@
   <meta property="og:description" content="Stop Clay, n8n, and MCP enrichments from overwriting rep-verified HubSpot fields without paying $0.03 per shadow-staging workflow action.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/demo-poster.png">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23e2f47b'/%3E%3Cpath d='M16 6.5l7.5 3v6.2c0 4.7-3.2 8.9-7.5 10.2-4.3-1.3-7.5-5.5-7.5-10.2V9.5l7.5-3z' fill='none' stroke='%23141513' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12.6 16.2l2.2 2.2 4.6-4.6' fill='none' stroke='%23141513' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Urbanist:wght@500;600;700&display=swap">
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem("wg-theme");
+        var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        var mode = (savedTheme === "dark" || savedTheme === "light") ? savedTheme : (prefersDark ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", mode);
+        document.documentElement.classList.toggle("dark", mode === "dark");
+        var savedMotion = localStorage.getItem("wg-motion");
+        if (savedMotion === "calm" || savedMotion === "default") {
+          document.documentElement.setAttribute("data-motion", savedMotion);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --bg-canvas: #F8FAFC;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #F1F5F9;
-      --border: #E2E8F0;
-      --ink-primary: #0F172A;
-      --ink-muted: #475569;
-      --accent: #1D4ED8;
-      --accent-hover: #1E40AF;
-      --accent-soft: #EFF6FF;
-      --allow-ink: #15803D;
-      --allow-bg: #DCFCE7;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color-scheme: light;
+
+      /* Botanical sage-mist surface ladder */
+      --bg: #e7ebe3;
+      --card: #f5f7f2;
+      --card-2: #dfe4da;
+      --card-3: #14181212;
+      --solid-2: #d5dccf;
+      --sage-3: #c4ccbd;
+      --paper: #ffffff;
+
+      /* Floating dark structural anchors */
+      --rail: #141513;
+      --on-rail: #eef1e8;
+      --night: #141513;
+      --on-night: #eef1e8;
+      --on-night-muted: #c2c9ba;
+      --pill: #141513;
+      --on-pill: #f5f7f2;
+
+      /* Ink hierarchy */
+      --ink: #141513;
+      --ink-2: #2c3029;
+      --muted: #5a6156;
+
+      /* Hairlines */
+      --line: #141c1014;
+      --line-2: #141c1029;
+
+      /* Primary CTA & Volt-Lime focal beacon */
+      --accent: #141513;
+      --accent-hover: #2c3029;
+      --accent-ink: #f5f7f2;
+      --accent-soft: #14151314;
+      --accent-text: #4b5a00;
+
+      --lime: #e2f47b;
+      --lime-2: #cfe756;
+      --on-lime: #141513;
+      --lime-text: #4b5a00;
+
+      /* Semantic status (WCAG 2.1 AA repaired) */
+      --good: #21632c;
+      --good-soft: #21632c1f;
+      --warn: #854d00;
+      --warn-soft: #d68c1426;
+      --bad: #9c2b14;
+      --bad-soft: #9c2b141c;
+      --info: #235587;
+      --info-soft: #2355871c;
+
+      /* Dual-context focus rings */
+      --focus-on-light: #141513;
+      --focus-on-dark: #e2f47b;
+
+      /* Typography */
+      --font-sans: "Urbanist", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --fs-h1: clamp(1.75rem, 2.6vw, 2.375rem);
+      --fs-4xl: 1.625rem;
+      --fs-3xl: 1.375rem;
+      --fs-2xl: 1.25rem;
+      --fs-xl: 1.0625rem;
+      --fs-lg: 0.9375rem;
+      --fs-body: 0.875rem;
+      --fs-md: 0.84375rem;
+      --fs-sm: 0.8125rem;
+      --fs-xs: 0.75rem;
+      --fs-2xs: 0.6875rem;
+
+      /* Concentric geometry */
+      --radius-rail: 26px;
+      --radius-card: 24px;
+      --radius-tile: 16px;
+      --radius-control: 14px;
+      --radius-button: 11px;
+      --radius-sm: 10px;
+      --radius-badge: 7px;
+      --radius-pill: 999px;
+
+      /* Shell dimensions */
+      --app-max: 1480px;
+      --gutter: clamp(16px, 2vw, 30px);
+      --gap: 16px;
+      --rail-x: 14px;
+      --rail-w: 76px;
+      --rail-w-expanded: 232px;
+      --topbar-h: 52px;
+      --card-pad: 20px 22px 22px;
+
+      /* Elevation & ambient glow */
+      --shadow-card: 0 1px 1px #141c100a, 0 16px 32px -24px #141c1057;
+      --shadow-lg: 0 2px 6px #141c1014, 0 34px 70px -26px #141c106b;
+      --shadow-rail: 0 26px 50px -22px #141c108c;
+      --shadow-dock: 0 20px 40px -14px #0000008c;
+      --ring-card: inset 0 0 0 1px var(--line);
+      --forecast-glow: radial-gradient(closest-side, #e2f47b52, #e2f47b00);
+
+      /* SaaS-tuned motion */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-fast: 150ms;
+      --dur-pill: 220ms;
+      --dur-enter: 280ms;
+    }
+
+    .dark,
+    [data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #0e100d;
+      --card: #171a15;
+      --card-2: #1f231c;
+      --card-3: #ffffff12;
+      --solid-2: #2a3025;
+      --sage-3: #3a4234;
+      --paper: #f6f7f2;
+
+      --rail: #1a1d17;
+      --on-rail: #eef1e8;
+      --night: #1f231c;
+      --on-night: #eef1e8;
+      --on-night-muted: #b6beb0;
+      --pill: #d9ef62;
+      --on-pill: #141513;
+
+      --ink: #eef2e8;
+      --ink-2: #cdd3c6;
+      --muted: #a7afa0;
+
+      --line: #ffffff13;
+      --line-2: #ffffff26;
+
+      --accent: #d9ef62;
+      --accent-hover: #e6f68a;
+      --accent-ink: #141513;
+      --accent-soft: #d9ef6224;
+      --accent-text: #dcf06f;
+
+      --lime: #d9ef62;
+      --lime-2: #c6e047;
+      --on-lime: #141513;
+      --lime-text: #dcf06f;
+
+      --good: #7ccf88;
+      --good-soft: #7ccf8824;
+      --warn: #f0b35a;
+      --warn-soft: #f0b35a26;
+      --bad: #ff8d74;
+      --bad-soft: #ff8d7424;
+      --info: #8db9ec;
+      --info-soft: #8db9ec26;
+
+      --focus-on-light: #141513;
+      --focus-on-dark: #d9ef62;
+
+      --shadow-card: 0 1px 2px #00000059, 0 16px 32px -22px #000000d9;
+      --shadow-lg: 0 2px 6px #00000073, 0 40px 80px -28px #000000e6;
+      --shadow-rail: inset 0 0 0 1px var(--line-2), 0 26px 50px -22px #000000cc;
     }
 
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      background: var(--bg-canvas);
-      color: var(--ink-primary);
       font-family: var(--font-sans);
-      line-height: 1.6;
+      font-size: var(--fs-body);
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--ink);
+      background-color: var(--bg);
+      font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
     }
 
     .tabular { font-variant-numeric: tabular-nums; }
-    .container { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+    .mono { font-family: var(--font-mono); }
 
-    .site-header {
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
+    /* Dual-context focus rings (FIX-02) */
+    :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+      outline: 2px solid var(--focus-on-light);
+      outline-offset: 2px;
     }
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      min-height: 64px;
+
+    .dark :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+    [data-theme="dark"] :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+    .dv-dark-surface :where(a, button, input, select, textarea, [tabindex]):focus-visible,
+    .dv-rail :where(a, button, [tabindex]):focus-visible,
+    .dv-mobile-dock :where(a, button, [tabindex]):focus-visible,
+    .chapter-btn.is-active:focus-visible {
+      outline: 2px solid var(--focus-on-dark);
+      outline-offset: 2px;
     }
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink-primary);
+
+    /* Skip link */
+    .dv-skip {
+      position: fixed;
+      top: -64px;
+      left: 16px;
+      z-index: 60;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--night);
+      color: var(--on-night);
+      font-weight: 600;
       text-decoration: none;
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: -0.01em;
+      box-shadow: var(--shadow-lg);
+      transition: top var(--dur-fast) var(--ease-out);
     }
-    .header-actions {
+    .dv-skip:focus {
+      top: 14px;
+      outline: 2px solid var(--focus-on-dark);
+      outline-offset: 2px;
+    }
+
+    /* Floating Obsidian Capsule Rail */
+    .dv-rail {
+      position: fixed;
+      top: var(--rail-x);
+      bottom: var(--rail-x);
+      left: max(var(--rail-x), calc((100vw - var(--app-max)) / 2 + var(--rail-x)));
+      width: var(--rail-w);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-radius: var(--radius-rail);
+      background: var(--rail);
+      color: var(--on-rail);
+      box-shadow: var(--shadow-rail);
+      z-index: 30;
+      transition: width var(--dur-pill) var(--ease-out);
+      overflow: hidden;
+    }
+    body.rail-expanded .dv-rail {
+      width: var(--rail-w-expanded);
+    }
+
+    .dv-rail-brand {
       display: flex;
       align-items: center;
       gap: 12px;
-      flex-wrap: wrap;
+      padding: 4px;
+      margin-bottom: 6px;
+      border-radius: 16px;
+      color: var(--on-rail);
+      text-decoration: none;
+      min-height: 52px;
+    }
+    .dv-brand-badge {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--lime);
+      color: var(--on-lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dv-brand-text {
+      display: flex;
+      flex-direction: column;
+      white-space: nowrap;
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    body.rail-expanded .dv-brand-text {
+      opacity: 1;
+      width: auto;
+    }
+    .dv-brand-name {
+      font-size: var(--fs-lg);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+    .dv-brand-sub {
+      font-size: var(--fs-xs);
+      color: var(--on-night-muted);
     }
 
-    .btn {
+    .dv-rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .dv-rail-nav::-webkit-scrollbar { display: none; }
+
+    .dv-rail-divider {
+      height: 1px;
+      margin: 6px 8px;
+      background: rgba(255, 255, 255, 0.12);
+      flex: none;
+    }
+
+    .dv-rail-link {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 48px;
+      padding: 0 17px;
+      border-radius: var(--radius-tile);
+      color: rgba(238, 241, 232, 0.78);
+      text-decoration: none;
+      font-size: var(--fs-md);
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    .dv-rail-link svg {
+      flex: none;
+      width: 21px;
+      height: 21px;
+    }
+    .dv-rail-link:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--on-rail);
+    }
+    .dv-rail-link.is-active,
+    .dv-rail-link[aria-current="page"] {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+    .dv-rail-label {
+      opacity: 0;
+      width: 0;
+      overflow: hidden;
+      transition: opacity var(--dur-fast) var(--ease-out);
+    }
+    body.rail-expanded .dv-rail-label {
+      opacity: 1;
+      width: auto;
+    }
+
+    .dv-rail-footer {
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+    }
+    .dv-rail-pin {
+      width: 100%;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: var(--radius-tile);
+      background: transparent;
+      color: rgba(238, 241, 232, 0.78);
+      font-family: inherit;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    .dv-rail-pin:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--on-rail);
+    }
+    .dv-rail-pin svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      transition: transform var(--dur-pill) var(--ease-out);
+    }
+    body.rail-expanded .dv-rail-pin svg {
+      transform: rotate(180deg);
+    }
+
+    /* Main Workspace Shell */
+    .dv-workspace {
+      max-width: var(--app-max);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: 18px var(--gutter) 48px calc(var(--rail-x) + var(--rail-w) + var(--gutter));
+      overflow-x: clip;
+      transition: padding-left var(--dur-pill) var(--ease-out);
+    }
+    body.rail-expanded .dv-workspace {
+      padding-left: calc(var(--rail-x) + var(--rail-w-expanded) + var(--gutter));
+    }
+
+    /* Floating Top Pill Bar */
+    .dv-topbar {
+      min-height: var(--topbar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .dv-workspace-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 6px 16px 6px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--card);
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: var(--ring-card), var(--shadow-card);
+      transition: background-color var(--dur-fast) var(--ease-out);
+    }
+    .dv-workspace-pill:hover {
+      background: var(--card-2);
+    }
+    .dv-monogram {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--night);
+      color: var(--lime);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .dv-pill-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+    .dv-pill-title {
+      font-size: var(--fs-md);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .dv-pill-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--fs-xs);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Live indicator dot */
+    @keyframes dv-live-pulse {
+      0%, 100% { opacity: 0.14; }
+      50% { opacity: 0.45; }
+    }
+    .dv-live-dot {
+      position: relative;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--good);
+      flex: none;
+    }
+    .dv-live-dot::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background-color: var(--good);
+      opacity: 0.25;
+      animation: dv-live-pulse 2s ease-in-out infinite;
+    }
+
+    .dv-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dv-icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--ring-card), var(--shadow-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+    }
+    .dv-icon-btn:hover {
+      background: var(--card-2);
+    }
+    .dv-icon-btn[aria-pressed="true"].dv-motion-btn {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+    .dv-icon-btn svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Pill Buttons */
+    .dv-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-md);
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      font-family: inherit;
+      font-size: var(--fs-md);
       font-weight: 600;
-      font-size: 0.9375rem;
       text-decoration: none;
-      border: 1px solid transparent;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
     }
-    .btn:focus-visible, .chapter-btn:focus-visible, a:focus-visible {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-    .btn-primary {
+    .dv-btn-primary {
       background: var(--accent);
-      color: #FFFFFF;
+      color: var(--accent-ink);
+      box-shadow: var(--shadow-card);
     }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      border-color: var(--border);
+    .dv-btn-primary:hover {
+      background: var(--accent-hover);
     }
-    .btn-secondary:hover { background: var(--bg-subtle); }
-    .btn-sm { padding: 8px 14px; font-size: 0.875rem; }
+    .dv-btn-secondary {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: var(--ring-card), var(--shadow-card);
+    }
+    .dv-btn-secondary:hover {
+      background: var(--card-2);
+    }
+    .dv-btn-lime {
+      background: var(--lime);
+      color: var(--on-lime);
+      box-shadow: var(--shadow-card);
+    }
+    .dv-btn-lime:hover {
+      background: var(--lime-2);
+    }
+    .dv-btn-glass {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--on-night);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+    }
+    .dv-btn-glass:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
 
-    main { padding: 40px 0 64px; }
-
-    .intro-line {
+    /* Editorial Inline-Pill Hero */
+    .dv-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .dv-hero-copy {
+      max-width: 78ch;
+      flex: 1 1 520px;
+    }
+    .dv-eyebrow {
       margin: 0 0 8px;
-      font-size: 0.9375rem;
+      font-size: var(--fs-sm);
       font-weight: 600;
-      color: var(--accent);
+      color: var(--lime-text);
+      letter-spacing: -0.005em;
     }
     h1 {
       margin: 0 0 12px;
-      font-size: clamp(1.75rem, 3vw, 2.35rem);
-      line-height: 1.18;
+      font-size: var(--fs-h1);
+      font-weight: 600;
+      line-height: 1.16;
       letter-spacing: -0.025em;
-      max-width: 24ch;
+      color: var(--ink);
     }
-    .lead {
-      margin: 0 0 28px;
-      color: var(--ink-muted);
-      font-size: 1.05rem;
+    .dv-hero-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: -0.16em;
+      min-width: 1.6em;
+      height: 1.08em;
+      padding: 0 0.34em;
+      margin: 0 0.08em;
+      border-radius: var(--radius-pill);
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+    .dv-hero-chip svg {
+      width: 0.68em;
+      height: 0.68em;
+    }
+    .dv-lead {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.55;
+      color: var(--ink-2);
       max-width: 68ch;
     }
-
-    .video-shell {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      margin-bottom: 24px;
+    .dv-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .video-stage {
-      background: #0F172A;
+
+    /* Bento Cards */
+    .dv-card {
+      background: var(--card);
+      border-radius: var(--radius-card);
+      padding: var(--card-pad);
+      box-shadow: var(--ring-card), var(--shadow-card);
+    }
+
+    .dv-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .dv-section-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .dv-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--card-2);
+      color: var(--ink);
+      box-shadow: var(--ring-card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .dv-card-icon svg {
+      width: 19px;
+      height: 19px;
+    }
+    h2 {
+      margin: 0;
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: -0.005em;
+      color: var(--ink);
+    }
+    .dv-section-sub {
+      margin: 2px 0 0;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+
+    .dv-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--good-soft);
+      color: var(--good);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+    }
+
+    /* Obsidian-Framed Media Stage Card */
+    .dv-media-card {
+      margin-bottom: var(--gap);
+    }
+    .dv-video-frame {
+      background: var(--night);
+      color: var(--on-night);
+      border-radius: 18px;
+      padding: 10px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), var(--shadow-lg);
+    }
+    .dv-video-stage {
+      background: #090a08;
+      border-radius: 12px;
+      overflow: hidden;
       aspect-ratio: 16 / 9;
       width: 100%;
-      display: block;
     }
-    .video-stage video {
+    .dv-video-stage video {
       width: 100%;
       height: 100%;
       display: block;
       object-fit: contain;
     }
-    .video-bar {
+    .dv-video-stage video a {
+      color: var(--lime);
+    }
+    .dv-stage-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 12px;
       flex-wrap: wrap;
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-surface);
-      font-size: 0.875rem;
-      color: var(--ink-muted);
+      padding: 12px 8px 4px;
+      font-size: var(--fs-sm);
+      color: var(--on-night-muted);
     }
-    .status-pill {
+    .dv-now-playing {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--allow-bg);
-      color: var(--allow-ink);
+      gap: 8px;
+      color: var(--on-night);
       font-weight: 600;
-      font-size: 0.8125rem;
+    }
+    .dv-stage-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dv-time-chip {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--lime);
+      font-family: var(--font-mono);
+      font-size: var(--fs-xs);
+      font-weight: 600;
+    }
+    .dv-stage-download {
+      color: var(--on-night);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .dv-stage-download:hover {
+      color: var(--lime);
     }
 
+    /* Interactive 6-Chapter Bento Tiles */
+    .dv-chapters-section {
+      margin-bottom: var(--gap);
+    }
     .chapters-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      margin-bottom: 32px;
     }
     .chapter-btn {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 10px;
       text-align: left;
-      padding: 14px 16px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: var(--card);
+      color: var(--ink);
+      border: 0;
+      border-radius: 20px;
+      box-shadow: var(--ring-card), var(--shadow-card);
       cursor: pointer;
-      color: var(--ink-primary);
       font-family: inherit;
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
     }
     .chapter-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
+      background: var(--card-2);
+      box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow-card);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .chapter-btn:hover {
+        transform: translateY(-1px);
+      }
+    }
+    .chapter-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chapter-index {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: var(--radius-pill);
+      background: var(--card-2);
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: var(--fs-2xs);
+      font-weight: 600;
     }
     .chapter-time {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--card-2);
+      color: var(--lime-text);
       font-family: var(--font-mono);
-      font-size: 0.8125rem;
+      font-size: var(--fs-xs);
       font-weight: 600;
-      color: var(--accent);
     }
     .chapter-title {
-      font-size: 0.9375rem;
+      font-size: var(--fs-lg);
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.32;
+      color: inherit;
     }
 
-    .cta-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
+    /* Active chapter tile: Inverted Obsidian + Volt-Lime Beacon */
+    .chapter-btn.is-active {
+      background: var(--night);
+      color: var(--on-night);
+      box-shadow: inset 0 0 0 1.5px var(--lime), var(--shadow-lg);
+    }
+    .chapter-btn.is-active:hover {
+      background: var(--night);
+      color: var(--on-night);
+    }
+    .chapter-btn.is-active .chapter-index {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--on-night);
+    }
+    .chapter-btn.is-active .chapter-time {
+      background: var(--lime);
+      color: var(--on-lime);
+    }
+
+    /* Inverted Obsidian Forecast CTA Card */
+    .dv-forecast-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--night);
+      color: var(--on-night);
+      border-radius: var(--radius-card);
+      padding: 26px 28px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), var(--shadow-lg);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 24px;
       flex-wrap: wrap;
+      margin-bottom: 24px;
     }
-    .cta-panel h2 {
-      margin: 0 0 6px;
-      font-size: 1.25rem;
+    .dv-forecast-card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -60px;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: var(--forecast-glow);
+      pointer-events: none;
+    }
+    .dv-forecast-body {
+      position: relative;
+      z-index: 1;
+      max-width: 62ch;
+    }
+    .dv-forecast-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: var(--fs-xs);
+      font-weight: 600;
+      color: var(--lime);
+    }
+    .dv-forecast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    .dv-forecast-card h2 {
+      font-size: var(--fs-2xl);
+      line-height: 1.2;
       letter-spacing: -0.015em;
+      color: var(--on-night);
+      margin: 0 0 8px;
     }
-    .cta-panel p {
+    .dv-forecast-card p {
       margin: 0;
-      color: var(--ink-muted);
-      max-width: 56ch;
-      font-size: 0.95rem;
+      color: var(--on-night-muted);
+      font-size: var(--fs-lg);
+      line-height: 1.5;
     }
-    .cta-actions {
+    .dv-forecast-actions {
+      position: relative;
+      z-index: 1;
       display: flex;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 0 36px;
-      font-size: 0.875rem;
-      color: var(--ink-muted);
-    }
-    .footer-inner {
+    /* Footer */
+    .dv-footer {
+      padding: 18px 4px 8px;
+      border-top: 1px solid var(--line-2);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: var(--fs-sm);
+      color: var(--muted);
+    }
+    .dv-footer-links {
+      display: flex;
+      align-items: center;
       gap: 16px;
       flex-wrap: wrap;
     }
-    .footer-links {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-    .footer-links a {
-      color: var(--ink-muted);
+    .dv-footer-links a {
+      color: var(--ink-2);
       text-decoration: none;
+      font-weight: 600;
     }
-    .footer-links a:hover {
-      color: var(--ink-primary);
+    .dv-footer-links a:hover {
+      color: var(--lime-text);
       text-decoration: underline;
+      text-underline-offset: 3px;
     }
 
-    @media (max-width: 820px) {
-      .chapters-grid { grid-template-columns: 1fr; }
-      .cta-panel { padding: 20px; }
-      .cta-actions, .cta-actions .btn { width: 100%; }
+    /* Mobile Floating Pill Dock */
+    .dv-mobile-dock {
+      display: none;
     }
+
+    @media (max-width: 980px) {
+      .chapters-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      :root {
+        --gap: 12px;
+        --card-pad: 16px;
+      }
+      .dv-rail {
+        display: none;
+      }
+      .dv-workspace,
+      body.rail-expanded .dv-workspace {
+        padding: calc(12px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          calc(112px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      }
+      .dv-pill-sub {
+        display: none;
+      }
+      .chapters-grid {
+        grid-template-columns: 1fr;
+      }
+      .dv-forecast-card {
+        padding: 20px;
+      }
+      .dv-forecast-actions,
+      .dv-forecast-actions .dv-btn {
+        width: 100%;
+      }
+      .dv-mobile-dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        width: fit-content;
+        max-width: calc(100vw - 20px);
+        margin: 0 auto;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        border-radius: var(--radius-pill);
+        background: var(--rail);
+        color: var(--on-rail);
+        box-shadow: var(--shadow-dock);
+        z-index: 30;
+      }
+      .dv-dock-link {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-width: 58px;
+        min-height: 50px;
+        padding: 6px 10px;
+        border-radius: var(--radius-pill);
+        color: rgba(238, 241, 232, 0.8);
+        text-decoration: none;
+        font-size: var(--fs-2xs);
+        font-weight: 600;
+        line-height: 1.1;
+        transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
+      }
+      .dv-dock-link svg {
+        width: 18px;
+        height: 18px;
+      }
+      .dv-dock-link.is-active,
+      .dv-dock-link[aria-current="page"] {
+        background: var(--lime);
+        color: var(--on-lime);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .dv-topbar-cta-label-long { display: none; }
+      .dv-topbar-cta-label-short { display: inline; }
+    }
+    @media (min-width: 481px) {
+      .dv-topbar-cta-label-short { display: none; }
+    }
+
+    /* Coarse-pointer touch target floor >= 44x44px (FIX-06) */
     @media (pointer: coarse) {
-      .btn, .chapter-btn, .footer-links a { min-height: 44px; }
+      :where(button, .dv-btn, .dv-icon-btn, .chapter-btn, .dv-rail-link, .dv-dock-link, .dv-footer-links a, .dv-stage-download) {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .dv-footer-links a,
+      .dv-stage-download {
+        display: inline-flex;
+        align-items: center;
+      }
     }
+
+    /* Unified Reduced-Motion & Calm-Mode Parity (FIX-04) */
     @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .dv-live-dot::after {
+        animation: none !important;
+        opacity: 0.22;
+      }
+    }
+
+    [data-motion="calm"],
+    [data-motion="calm"] *,
+    [data-motion="calm"] *::before,
+    [data-motion="calm"] *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    [data-motion="calm"] .dv-live-dot::after {
+      animation: none !important;
+      opacity: 0.22;
+    }
+
+    /* High-contrast & Forced-colors fallback */
+    @media (prefers-contrast: more) {
+      :root {
+        --line: #141c1055;
+        --line-2: #141c1099;
+      }
+      .dark, [data-theme="dark"] {
+        --line: #ffffff55;
+        --line-2: #ffffff99;
+      }
+      .dv-card, .dv-forecast-card, .dv-rail, .chapter-btn {
+        border: 1px solid var(--line-2);
+      }
+    }
+
+    @media (forced-colors: active) {
+      .dv-card, .dv-forecast-card, .dv-rail, .dv-mobile-dock, .chapter-btn {
+        border: 1px solid CanvasText;
+        box-shadow: none;
+      }
+      .dv-forecast-card::before {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a class="brand" href="/index.html" aria-label="WriteGuard for CRM home">
-        <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="6" fill="#1D4ED8"></rect>
-          <path d="M16 6l8 3.2v6.6c0 5-3.4 9.5-8 10.8-4.6-1.3-8-5.8-8-10.8V9.2L16 6z" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"></path>
-          <path d="M12.5 16.2l2.3 2.3 4.8-4.8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+  <a class="dv-skip" href="#main-content">Skip to main content</a>
+
+  <aside class="dv-rail dv-dark-surface" aria-label="Primary workspace navigation">
+    <a class="dv-rail-brand" href="index.html" title="WriteGuard for CRM home">
+      <span class="dv-brand-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+          <path d="M16 5.5l8.5 3.4v7c0 5.3-3.6 10-8.5 11.4-4.9-1.4-8.5-6.1-8.5-11.4v-7L16 5.5z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M12.2 16.3l2.5 2.5 5.2-5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span>WriteGuard for CRM</span>
+      </span>
+      <span class="dv-brand-text">
+        <span class="dv-brand-name">WriteGuard</span>
+        <span class="dv-brand-sub">CRM Firewall v1.0</span>
+      </span>
+    </a>
+
+    <nav class="dv-rail-nav" aria-label="Site sections">
+      <a class="dv-rail-link" href="index.html" title="Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+        </svg>
+        <span class="dv-rail-label">Overview</span>
       </a>
-      <div class="header-actions">
-        <a class="btn btn-secondary btn-sm" href="/index.html#calculator">Open live calculator</a>
-        <a class="btn btn-primary btn-sm" href="/index.html#pricing">Get Rulepack v1.0</a>
-      </div>
+      <a class="dv-rail-link" href="index.html#calculator" title="Credit Meter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19h16"/><rect x="6" y="10" width="3.5" height="9" rx="1.5"/><rect x="11.25" y="6" width="3.5" height="13" rx="1.5"/><rect x="16.5" y="13" width="3.5" height="6" rx="1.5"/>
+        </svg>
+        <span class="dv-rail-label">Credit Meter</span>
+      </a>
+      <a class="dv-rail-link" href="index.html#simulator" title="Dry-Run Firewall">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3l7 2.8v5.8c0 4.4-3 8.4-7 9.6-4-1.2-7-5.2-7-9.6V5.8L12 3z"/><path d="M9.2 12.2l1.9 1.9 3.8-3.8"/>
+        </svg>
+        <span class="dv-rail-label">Firewall</span>
+      </a>
+      <a class="dv-rail-link" href="index.html#pricing" title="Pricing & Rulepack">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M7 15h4"/>
+        </svg>
+        <span class="dv-rail-label">Pricing</span>
+      </a>
+      <a class="dv-rail-link is-active" href="demo.html" aria-current="page" title="2-Min Walkthrough">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="dv-rail-label">2-Min Demo</span>
+      </a>
+
+      <div class="dv-rail-divider" role="separator"></div>
+
+      <a class="dv-rail-link" href="terms.html" title="Terms of Service">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/>
+        </svg>
+        <span class="dv-rail-label">Terms</span>
+      </a>
+      <a class="dv-rail-link" href="privacy.html" title="Privacy Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+        </svg>
+        <span class="dv-rail-label">Privacy</span>
+      </a>
+      <a class="dv-rail-link" href="refund.html" title="14-Day Refund Policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>
+        </svg>
+        <span class="dv-rail-label">Refund</span>
+      </a>
+    </nav>
+
+    <div class="dv-rail-footer">
+      <button type="button" class="dv-rail-pin" id="btn-rail-toggle" aria-expanded="false" aria-label="Expand navigation rail" title="Expand navigation rail">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/><path d="M13 10l2.5 2-2.5 2"/>
+        </svg>
+        <span class="dv-rail-label">Collapse rail</span>
+      </button>
     </div>
-  </header>
+  </aside>
 
-  <main>
-    <div class="container">
-      <p class="intro-line">Technical X-Ray Walkthrough — Built for HubSpot, Clay, n8n, and MCP</p>
-      <h1>See how WriteGuard stops CRM overwrites and eliminates shadow-property credit bleed.</h1>
-      <p class="lead">
-        A concise technical walkthrough covering the exact $0.03/action HubSpot shadow-staging meter, deterministic 5-tier source precedence, monotonic lifecycle locks, the fail-closed pre-email circuit breaker, and what ships inside Founding Rulepack v1.0.
-      </p>
+  <div class="dv-workspace">
+    <header class="dv-topbar">
+      <a class="dv-workspace-pill" href="index.html" aria-label="WriteGuard for CRM home">
+        <span class="dv-monogram" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+            <path d="M16 5.5l8.5 3.4v7c0 5.3-3.6 10-8.5 11.4-4.9-1.4-8.5-6.1-8.5-11.4v-7L16 5.5z" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12.2 16.3l2.5 2.5 5.2-5.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="dv-pill-meta">
+          <span class="dv-pill-title">WriteGuard for CRM</span>
+          <span class="dv-pill-sub"><span class="dv-live-dot" aria-hidden="true"></span><span>Pre-Write Firewall v1.0 · Technical Walkthrough</span></span>
+        </span>
+      </a>
 
-      <section class="video-shell" aria-label="Narrated technical walkthrough video">
-        <div class="video-stage">
-          <video id="demo-video" controls preload="metadata" poster="/demo-poster.png" playsinline>
-            <source src="/demo-xray.mp4" type="video/mp4">
-            Your browser does not support embedded MP4 video. <a href="/demo-xray.mp4">Download the walkthrough MP4</a>.
-          </video>
+      <div class="dv-topbar-actions">
+        <button type="button" class="dv-icon-btn" id="btn-theme-toggle" aria-label="Switch color theme" aria-pressed="false" title="Toggle light/dark theme">
+          <svg id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+          </svg>
+          <svg id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+
+        <button type="button" class="dv-icon-btn dv-motion-btn" id="btn-motion-toggle" aria-label="Toggle calm motion mode" aria-pressed="false" title="Calm motion mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M10 9v6"/><path d="M14 9v6"/>
+          </svg>
+        </button>
+
+        <a class="dv-btn dv-btn-primary" href="index.html#pricing">
+          <span class="dv-topbar-cta-label-long">Get Rulepack v1.0</span>
+          <span class="dv-topbar-cta-label-short">Rulepack v1.0</span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <section class="dv-hero" aria-label="Technical walkthrough overview">
+        <div class="dv-hero-copy">
+          <p class="dv-eyebrow">Technical X-Ray Walkthrough — Built for HubSpot, Clay, n8n, and MCP</p>
+          <h1>
+            See how
+            <span class="dv-hero-chip" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="8 5 19 12 8 19 8 5" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            WriteGuard stops CRM overwrites and eliminates shadow-property credit bleed.
+          </h1>
+          <p class="dv-lead">
+            A concise technical walkthrough covering the exact $0.03/action HubSpot shadow-staging meter, deterministic 5-tier source precedence, monotonic lifecycle locks, the fail-closed pre-email circuit breaker, and what ships inside Founding Rulepack v1.0.
+          </p>
         </div>
-        <div class="video-bar">
-          <span class="status-pill">1080p HD · Deterministic Pre-Write Architecture</span>
-          <span class="tabular">Zero LLM token burn · 17/17 edge-case tests passing · Direct download available</span>
+
+        <div class="dv-hero-actions">
+          <a class="dv-btn dv-btn-secondary" href="index.html#calculator">Open live calculator</a>
+          <a class="dv-btn dv-btn-lime" href="index.html#pricing">Get Rulepack v1.0</a>
         </div>
       </section>
 
-      <section aria-label="Video chapters">
+      <section class="dv-card dv-media-card" aria-labelledby="media-stage-heading">
+        <div class="dv-section-head">
+          <div class="dv-section-title-wrap">
+            <span class="dv-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="media-stage-heading">Narrated Technical X-Ray Walkthrough</h2>
+              <p class="dv-section-sub tabular">Zero LLM token burn · 17/17 edge-case tests passing · Direct MP4 download available</p>
+            </div>
+          </div>
+          <span class="dv-status-pill">1080p HD · Deterministic Pre-Write Architecture</span>
+        </div>
+
+        <div class="dv-video-frame dv-dark-surface">
+          <div class="dv-video-stage">
+            <video id="demo-video" controls preload="metadata" poster="/demo-poster.png" playsinline>
+              <source src="/demo-xray.mp4" type="video/mp4">
+              Your browser does not support embedded MP4 video. <a href="/demo-xray.mp4">Download the walkthrough MP4</a>.
+            </video>
+          </div>
+          <div class="dv-stage-bar">
+            <span class="dv-now-playing">
+              <span class="dv-live-dot" aria-hidden="true"></span>
+              <span id="active-chapter-readout">Chapter 01 · The Silent HubSpot + Clay Write Leak</span>
+            </span>
+            <div class="dv-stage-meta">
+              <span class="dv-time-chip tabular" id="video-time-readout">0:00 / 2:35</span>
+              <a class="dv-stage-download" href="/demo-xray.mp4" download>Download MP4</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="dv-chapters-section" aria-labelledby="chapters-heading">
+        <div class="dv-section-head">
+          <div class="dv-section-title-wrap">
+            <span class="dv-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h10"/>
+              </svg>
+            </span>
+            <div>
+              <h2 id="chapters-heading">Jump to walkthrough chapters</h2>
+              <p class="dv-section-sub">Select any timestamp tile to seek directly — active chapter tracks live playback</p>
+            </div>
+          </div>
+        </div>
+
         <div class="chapters-grid" id="chapters-grid">
-          <button type="button" class="chapter-btn" data-seek="0">
-            <span class="chapter-time tabular">0:00</span>
+          <button type="button" class="chapter-btn is-active" data-seek="0" data-chapter-idx="0" aria-current="true">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">01</span>
+              <span class="chapter-time tabular">0:00</span>
+            </span>
             <span class="chapter-title">The Silent HubSpot + Clay Write Leak</span>
           </button>
-          <button type="button" class="chapter-btn" data-seek="21.83">
-            <span class="chapter-time tabular">0:22</span>
+
+          <button type="button" class="chapter-btn" data-seek="21.83" data-chapter-idx="1">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">02</span>
+              <span class="chapter-time tabular">0:22</span>
+            </span>
             <span class="chapter-title">Exact Credit-Bleed Math (Shadow Staging)</span>
           </button>
-          <button type="button" class="chapter-btn" data-seek="52.78">
-            <span class="chapter-time tabular">0:53</span>
+
+          <button type="button" class="chapter-btn" data-seek="52.78" data-chapter-idx="2">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">03</span>
+              <span class="chapter-time tabular">0:53</span>
+            </span>
             <span class="chapter-title">Deterministic Pre-Write Conflict Protection</span>
           </button>
-          <button type="button" class="chapter-btn" data-seek="97.43">
-            <span class="chapter-time tabular">1:37</span>
+
+          <button type="button" class="chapter-btn" data-seek="97.43" data-chapter-idx="3">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">04</span>
+              <span class="chapter-time tabular">1:37</span>
+            </span>
             <span class="chapter-title">Velocity Cap &amp; Zero-LLM-Cost JSON Diff</span>
           </button>
-          <button type="button" class="chapter-btn" data-seek="115.78">
-            <span class="chapter-time tabular">1:56</span>
+
+          <button type="button" class="chapter-btn" data-seek="115.78" data-chapter-idx="4">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">05</span>
+              <span class="chapter-time tabular">1:56</span>
+            </span>
             <span class="chapter-title">Instant-Download Founding Rulepack v1.0</span>
           </button>
-          <button type="button" class="chapter-btn" data-seek="137.85">
-            <span class="chapter-time tabular">2:18</span>
+
+          <button type="button" class="chapter-btn" data-seek="137.85" data-chapter-idx="5">
+            <span class="chapter-top">
+              <span class="chapter-index tabular">06</span>
+              <span class="chapter-time tabular">2:18</span>
+            </span>
             <span class="chapter-title">Free 15-Minute Read-Only X-Ray Check</span>
           </button>
         </div>
       </section>
 
-      <section class="cta-panel" aria-label="Next steps">
-        <div>
-          <h2>Run the calculator or test the read-only X-Ray on one portal</h2>
+      <section class="dv-forecast-card dv-dark-surface" aria-labelledby="cta-next-heading">
+        <div class="dv-forecast-body">
+          <p class="dv-forecast-eyebrow">
+            <span class="dv-forecast-dot" aria-hidden="true"></span>
+            <span>Next Step · Instant Digital Fulfillment via Polar.sh</span>
+          </p>
+          <h2 id="cta-next-heading">Run the calculator or test the read-only X-Ray on one portal</h2>
           <p>
             Plug your agency's portal count into our exact integer HubSpot credit-bleed calculator, inspect the live Dry-Run Diff simulator, or unlock Founding Rulepack v1.0 with instant .zip + Polar License Key delivery ($49/mo Pro · $149/mo Agency).
           </p>
         </div>
-        <div class="cta-actions">
-          <a class="btn btn-primary" href="/index.html#pricing">Get Founding Rulepack v1.0</a>
-          <a class="btn btn-secondary" href="/index.html#xray">Free 15-min Read-Only X-Ray</a>
+        <div class="dv-forecast-actions">
+          <a class="dv-btn dv-btn-lime" href="index.html#pricing">Get Founding Rulepack v1.0</a>
+          <a class="dv-btn dv-btn-glass" href="index.html#xray">Free 15-min Read-Only X-Ray</a>
         </div>
       </section>
-    </div>
-  </main>
+    </main>
 
-  <footer>
-    <div class="container footer-inner">
+    <footer class="dv-footer">
       <span>WriteGuard for CRM — Independent B2B CRM schema-integrity &amp; API write-governance software.</span>
-      <div class="footer-links">
-        <a href="/index.html">Home</a>
-        <a href="/terms.html">Terms</a>
-        <a href="/privacy.html">Privacy</a>
-        <a href="/refund.html">14-Day Refund Policy</a>
+      <div class="dv-footer-links">
+        <a href="index.html">Home</a>
+        <a href="terms.html">Terms</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="refund.html">14-Day Refund Policy</a>
+        <a href="mailto:mariostosic0806@gmail.com">mariostosic0806@gmail.com</a>
       </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
+
+  <nav class="dv-mobile-dock dv-dark-surface" aria-label="Mobile navigation">
+    <a class="dv-dock-link" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/>
+      </svg>
+      <span>Home</span>
+    </a>
+    <a class="dv-dock-link is-active" href="demo.html" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Demo</span>
+    </a>
+    <a class="dv-dock-link" href="terms.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5"/>
+      </svg>
+      <span>Terms</span>
+    </a>
+    <a class="dv-dock-link" href="privacy.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+      </svg>
+      <span>Privacy</span>
+    </a>
+    <a class="dv-dock-link" href="refund.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+      </svg>
+      <span>Refund</span>
+    </a>
+  </nav>
 
   <script>
     (function () {
+      var root = document.documentElement;
+      var themeBtn = document.getElementById("btn-theme-toggle");
+      var moonIcon = document.getElementById("icon-moon");
+      var sunIcon = document.getElementById("icon-sun");
+      var motionBtn = document.getElementById("btn-motion-toggle");
+      var railBtn = document.getElementById("btn-rail-toggle");
+
+      function isCalmMotion() {
+        return (
+          (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+          root.getAttribute("data-motion") === "calm"
+        );
+      }
+
+      function syncThemeUI() {
+        var dark = root.getAttribute("data-theme") === "dark";
+        if (moonIcon) moonIcon.toggleAttribute("hidden", dark);
+        if (sunIcon) sunIcon.toggleAttribute("hidden", !dark);
+        if (themeBtn) {
+          themeBtn.setAttribute("aria-pressed", String(dark));
+          var label = dark ? "Switch to light mode" : "Switch to dark mode";
+          themeBtn.setAttribute("aria-label", label);
+          themeBtn.setAttribute("title", label);
+        }
+      }
+
+      function applyTheme(mode, persist) {
+        root.setAttribute("data-theme", mode);
+        root.classList.toggle("dark", mode === "dark");
+        if (persist) {
+          try { localStorage.setItem("wg-theme", mode); } catch (e) {}
+        }
+        syncThemeUI();
+      }
+
+      function syncMotionUI() {
+        var calm = root.getAttribute("data-motion") === "calm";
+        if (motionBtn) {
+          motionBtn.setAttribute("aria-pressed", String(calm));
+          var label = calm ? "Disable calm motion mode" : "Enable calm motion mode";
+          motionBtn.setAttribute("aria-label", label);
+          motionBtn.setAttribute("title", label);
+        }
+      }
+
+      syncThemeUI();
+      syncMotionUI();
+
+      if (themeBtn) {
+        themeBtn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          applyTheme(next, true);
+        });
+      }
+
+      if (motionBtn) {
+        motionBtn.addEventListener("click", function () {
+          var next = root.getAttribute("data-motion") === "calm" ? "default" : "calm";
+          root.setAttribute("data-motion", next);
+          try { localStorage.setItem("wg-motion", next); } catch (e) {}
+          syncMotionUI();
+        });
+      }
+
+      if (railBtn) {
+        railBtn.addEventListener("click", function () {
+          var expanded = document.body.classList.toggle("rail-expanded");
+          railBtn.setAttribute("aria-expanded", String(expanded));
+          var label = expanded ? "Collapse navigation rail" : "Expand navigation rail";
+          railBtn.setAttribute("aria-label", label);
+          railBtn.setAttribute("title", label);
+        });
+      }
+
+      /* Interactive 6-Chapter Video Controller with Live Highlighting */
       var video = document.getElementById("demo-video");
-      document.querySelectorAll("[data-seek]").forEach(function (btn) {
+      var chapterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-seek]"));
+      var readoutEl = document.getElementById("active-chapter-readout");
+      var timeEl = document.getElementById("video-time-readout");
+      var pendingSeek = null;
+      var ignoreZeroUntilTimeMoves = false;
+      var chapters = chapterBtns.map(function (btn, idx) {
+        var titleEl = btn.querySelector(".chapter-title");
+        return {
+          idx: idx,
+          btn: btn,
+          seek: parseFloat(btn.getAttribute("data-seek") || "0"),
+          title: titleEl ? titleEl.textContent.trim() : ""
+        };
+      });
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        var total = Math.floor(sec);
+        var mins = Math.floor(total / 60);
+        var secs = total % 60;
+        return mins + ":" + (secs < 10 ? "0" : "") + secs;
+      }
+
+      function updateTimeDisplay(sec) {
+        if (timeEl && video) {
+          var dur = isFinite(video.duration) && video.duration > 0 ? video.duration : 155;
+          timeEl.textContent = formatTime(sec) + " / " + formatTime(dur);
+        }
+      }
+
+      function setActiveChapter(activeIdx) {
+        for (var i = 0; i < chapters.length; i++) {
+          var isCurrent = i === activeIdx;
+          chapters[i].btn.classList.toggle("is-active", isCurrent);
+          if (isCurrent) {
+            chapters[i].btn.setAttribute("aria-current", "true");
+          } else {
+            chapters[i].btn.removeAttribute("aria-current");
+          }
+        }
+        var ch = chapters[activeIdx];
+        if (ch && readoutEl) {
+          var num = (activeIdx + 1) < 10 ? "0" + (activeIdx + 1) : String(activeIdx + 1);
+          readoutEl.textContent = "Chapter " + num + " \u00b7 " + ch.title;
+        }
+      }
+
+      function syncChapterFromTime(currentSec) {
+        var activeIdx = 0;
+        for (var i = 0; i < chapters.length; i++) {
+          if (currentSec + 0.25 >= chapters[i].seek) {
+            activeIdx = i;
+          }
+        }
+        setActiveChapter(activeIdx);
+        updateTimeDisplay(currentSec);
+      }
+
+      chapterBtns.forEach(function (btn, idx) {
         btn.addEventListener("click", function () {
           var sec = parseFloat(btn.getAttribute("data-seek") || "0");
+          setActiveChapter(idx);
           if (!isNaN(sec) && video) {
-            video.currentTime = sec;
+            ignoreZeroUntilTimeMoves = sec > 0;
+            updateTimeDisplay(sec);
+            if (video.readyState >= 1) {
+              pendingSeek = null;
+              try { video.currentTime = sec; } catch (e) {}
+            } else {
+              pendingSeek = sec;
+              try { video.currentTime = sec; } catch (e) {}
+            }
             video.play().catch(function () {});
           }
         });
       });
+
+      if (video) {
+        video.addEventListener("loadedmetadata", function () {
+          if (pendingSeek !== null) {
+            var target = pendingSeek;
+            pendingSeek = null;
+            try { video.currentTime = target; } catch (e) {}
+            updateTimeDisplay(target);
+          } else {
+            updateTimeDisplay(video.currentTime || 0);
+          }
+        });
+        video.addEventListener("timeupdate", function () {
+          if (video.seeking) return;
+          var t = video.currentTime || 0;
+          if (ignoreZeroUntilTimeMoves) {
+            if (t < 0.5) return;
+            ignoreZeroUntilTimeMoves = false;
+          }
+          syncChapterFromTime(t);
+        });
+        video.addEventListener("seeked", function () {
+          var t = video.currentTime || 0;
+          if (ignoreZeroUntilTimeMoves && t < 0.5) return;
+          ignoreZeroUntilTimeMoves = false;
+          syncChapterFromTime(t);
+        });
+      }
     })();
   </script>
 </body>
