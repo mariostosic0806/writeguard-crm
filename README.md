@@ -2,6 +2,11 @@
 
 **B2B CRM Schema-Integrity & API Write-Governance Software**
 
+- **Live Calculator & Dry-Run Diff Simulator:** https://writeguard-crm.pages.dev
+- **2-Minute Technical Walkthrough Video:** https://writeguard-crm.pages.dev/demo
+- **Direct Raw n8n v1+ Blueprint JSON:** https://raw.githubusercontent.com/mariostosic0806/writeguard-crm/main/bundle/prewrite-firewall-n8n-v1.0.json
+- **32-Row Clay Staging-Eliminator Schema CSV:** https://raw.githubusercontent.com/mariostosic0806/writeguard-crm/main/bundle/clay-staging-eliminator-schema.csv
+
 `WriteGuard for CRM` is a deterministic, zero-dependency pre-write governance rulepack for HubSpot CRM portals connected to Clay, n8n, webhooks, and remote MCP/AI integrations. It enforces source precedence, human-edit locks, monotonic lifecycle guards, sentinel placeholder rejection, idempotency, self-echo suppression, bulk-write velocity circuit breakers, and fail-closed dry-run diffs **before** any CRM `PATCH` mutates production records — eliminating legacy `clay_staging_*` shadow properties and metered staging-copy workflow credit bleed.
 
 ---

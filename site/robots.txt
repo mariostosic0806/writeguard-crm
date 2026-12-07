@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://writeguard-crm.pages.dev/sitemap.xml
